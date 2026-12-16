@@ -58,7 +58,7 @@ def details(p):
  src,label=gallery[0]
  def alt(img): return captions[int(img[3:])-1] if img.startswith('row') else f'Watercolor of {name}'
  thumbs=''.join(f'<button type="button" data-photo="{base}media/{img}.webp" aria-label="Show {e(alt(img))}" data-description="{e(alt(img))}" data-label="{caption} {i+1}" aria-pressed="{str(i==0).lower()}"><img loading="lazy" src="{base}media/{img}.webp" alt=""></button>' for i,(img,caption) in enumerate(gallery)) if photos else ''
- example=f'<aside><b>Example from <a href="https://www.plantant.com/nursery-availability/1008116/abel-tree-farm" target="_blank" rel="noopener">PlantANT</a></b><br>{spec}</aside>' if spec else ''
+ example=('<aside><b>Previously listed specifications · <a href="https://www.plantant.com/nursery-availability/1008116/abel-tree-farm" target="_blank" rel="noopener">PlantANT</a></b><ul>'+''.join(f'<li>{e(line)}</li>' for line in spec.split('|'))+'</ul><small>Reference only. Confirm current dimensions, quantities and price with the farm.</small></aside>') if spec else '' 
  return f'''<div class="detail"><div><figure><img class="focus" src="{base}media/{src}.webp" alt="{e(alt(src))}"><figcaption>{label} · Reference only</figcaption></figure><div class="thumbs">{thumbs}</div></div>
  <div><small>{cats.replace(' ',' · ')}</small><h2>{name}</h2><i>{latin}</i><p>{desc} {note}</p>{example}
  <form class="add" data-id="{slug}"><label>Requested size<select name="size">{options(sizes)}</select></label><label>Quantity<input name="qty" type="number" value="1" min="1" max="99999" required></label><button class="btn">{icon('plus')} Add to quote</button></form>
