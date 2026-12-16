@@ -19,7 +19,13 @@ function toggleMenu(open){
   menu.setAttribute('aria-expanded',String(open));
   nav.classList.toggle('show',open);
 }
-menu.onclick = () => toggleMenu(!nav.classList.contains('show'));
+menu.onclick = () => {
+  toggleMenu(!nav.classList.contains('show'));
+  if(nav.classList.contains('show'))$('a',nav).focus();
+};
+nav.addEventListener('focusout',e=>{
+  if(e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget!==menu)toggleMenu(false);
+});
 document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && nav.classList.contains('show')){toggleMenu(false);menu.focus()}
@@ -41,28 +47,39 @@ const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-niti
 function names(p){return [p[1],p[2],p[0],...(aliases[p[0]]||[])]}
 const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
 if($('#grow')){
-  const pictures=[['hero-gate','the Abel Tree Farm gate'],['palm-avenue','a palm avenue'],['shade-tree-rows','shade trees']];
+  const pictures=[[16,'Indian Laurel'],[2,'Seagrape'],[10,'Green Island Ficus'],[5,'Green Buttonwood'],[8,'Areca Palm'],[19,'Podocarpus']];
   all('.slides button').forEach((b,i)=>b.onclick=()=>{
-    scene=(scene+(i?1:2))%3;
-    $('#scene').src='media/'+pictures[scene][0]+'.webp';
-    $('#scene').alt='Watercolor of '+pictures[scene][1];
-    $('.slides span').textContent='0'+(scene+1)+'  /  03';
+    scene=(scene+(i?1:-1)+pictures.length)%pictures.length;
+    const [n,name]=pictures[scene];
+    $('#row').src='media/row'+n+'.webp';
+    $('#row').alt=name+' at Abel Tree Farm';
+    $('.slides span').textContent=name+' · '+(scene+1)+' / '+pictures.length;
   });
-  const search=$('.search input'), filters=all('.filters button');
+  const search=$('.search input'), filters=all('.filters button:not(.mode)'), use=$('#use'),mode=$('#mode');
+  mode.onclick=()=>{
+    const list=$('.grid').classList.toggle('compact');
+    all('article img[data-row]').forEach(img=>{
+      img.src=list?img.dataset.row:'media/'+img.closest('article').dataset.id+'.webp';
+    });
+    $('span',mode).textContent=list?'Card view':'List view';
+    mode.setAttribute('aria-label',list?'Card view':'List view');
+  };
   function filter(active){
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
     let count=0;
     all('article').forEach((card,i)=>{
       const p=catalog[i], haystack=normalize([...names(p),p[3],p[4],p[5]].join(' '));
-      card.hidden=!(active===filters[0]||p[3].split(' ').includes(active.textContent))||!haystack.includes(normalize(search.value));
+      const categories=p[3].split(' ');
+      card.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
+        (use.value!==''&&!categories.includes(use.value))||!haystack.includes(normalize(search.value));
       if(!card.hidden)count++;
     });
     $('#total').textContent=count+' plant'+(count===1?'':'s');
     $('#missing').hidden=count>0;
   }
   filters.forEach(b=>b.onclick=()=>filter(b));
-  search.oninput=()=>filter($('.filters [aria-pressed=true]'));
-  $('#reset').onclick=()=>{search.value='';filter(filters[0]);search.focus()};
+  use.onchange=search.oninput=()=>filter($('.filters button:not(.mode)[aria-pressed=true]'));
+  $('#reset').onclick=()=>{search.value='';use.value='';filter(filters[0]);search.focus()};
   all('[data-open]').forEach(b=>b.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();

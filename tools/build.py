@@ -22,7 +22,8 @@ def details(p):
  <p class="hint">Sizes are examples. The farm confirms current stock, pricing and timing.</p></div></div>'''
 def card(p):
  slug,name,latin,cats,sizes,*_=p
- return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}"><div class="art"><img src="media/{slug}.webp" loading="lazy" width="520" height="400" alt=""></div><div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
+ photo=f' data-row="media/row{p[-1][0]}.webp"' if p[-1] else ''
+ return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}"><div class="art"><img{photo} src="media/{slug}.webp" loading="lazy" width="520" height="400" alt=""></div><div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
 def shell(content,title,desc,path):
  home=base+'index.html' if base else ''
  return f'''<!doctype html><html lang="en"><head>
@@ -33,8 +34,8 @@ def shell(content,title,desc,path):
  <script type="application/ld+json">{json.dumps(business)}</script></head><body>
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>
- <nav id="links"><a href="{home}#grow">Plant catalog</a><a href="{home}#how">How to buy</a><a href="{home}#farm">Our farm</a><a href="{home}#contact">Contact</a></nav>
- <a class="phone" href="tel:+15617982087">{icon('phone')} (561) 798-2087</a>
+ <nav id="links"><a href="{home}#grow">What we grow</a><a href="{home}#farm">Our family</a><a href="{home}#how">How to buy</a><a href="{home}#contact">Contact</a></nav>
+ <a class="phone" aria-label="Call Abel Tree Farm at (561) 798-2087" href="tel:+15617982087">{icon('phone')}<span>(561) 798-2087</span></a>
  <button class="btn quote" data-quote>{icon('list')}<span>Quote<span class="wide"> list</span></span><b class="count">0</b></button>
  <button class="menu" aria-controls="links" aria-expanded="false" aria-label="Menu">{icon('menu')}</button></div></header>
  <main id="main"><noscript>For current availability and quotes, call <a href="tel:+15617982087">(561) 798-2087</a>. Enable JavaScript to filter or build a list.</noscript>{content}</main>
@@ -44,22 +45,26 @@ def shell(content,title,desc,path):
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
  <script type="application/json" id="data">{json.dumps(plants)}</script><script defer src="{base}js/farm.js"></script></body></html>'''
 base=''
-filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges','Screening','Coastal','Shade']))
+filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
- <div class="wrap"><small><span></span>Loxahatchee, Florida</small><h1>Wholesale trees,<br><em>palms &amp; hedges.</em></h1>
- <p>Grown in Palm Beach County for South Florida landscape contractors, designers and estate projects.</p>
- <div class="actions"><a class="btn" href="#grow">Explore plants {icon('right')}</a><button class="btn light" data-import>{icon('list')} Import plant list</button></div></div>
- <div class="slides"><button aria-label="Previous illustration">{icon('left')}</button><span aria-live="polite">01 &nbsp; / &nbsp; 03</span><button aria-label="Next illustration">{icon('right')}</button></div></section>
- <section class="wrap catalog" id="grow"><div class="title"><div><small>Grower’s guide</small><h2>Plant catalog</h2></div><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Search common or botanical name"></label></div>
- <div class="filters">{filters}<span role="status" id="total">10 plants</span></div>
- <p class="hint">Sample sizes · Pricing by quote. <a href="tel:+15617982087">Call</a> or <a href="sms:+15617982087">text</a> to confirm counts and lead times. <a class="sheet" href="plant-list.csv" download>Quote template CSV ↓</a></p>
+ <div class="wrap"><small>Loxahatchee, Florida</small><h1>Wholesale trees,<br><em>palms &amp; hedges.</em></h1>
+ <p>We’re a family of growers on 56 acres in Palm Beach County. Bring us your planting plan or come walk the rows with us.</p>
+ <div class="actions"><a class="btn" href="#grow">What we grow {icon('right')}</a><button class="listlink" data-import>Import a plant list</button></div></div>
+ </section>
+ <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Search by common or botanical name"></label></div>
+ <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">10 plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
+ <p class="hint">Sizes are examples. <a href="tel:+15617982087">Call us</a> for current counts and pricing.</p>
  <div class="grid">{''.join(map(card,plants))}</div><p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
- <div class="end"><span>Already have a planting schedule?</span><button data-import>Import your list {icon('right')}</button></div></section>
- <section id="how"><div class="wrap"><small>Wholesale ordering</small><h2>How to buy</h2><div class="steps">
- <div><small>01</small><h3>Build your list</h3><p>Choose plants and sizes, or paste your own schedule. Include any substitutions you’ll accept.</p><button data-quote>Open quote list →</button></div>
- <div><small>02</small><h3>Confirm the crop</h3><p>Send your list with the job location and target date. Ask us for current counts, pricing and photos of the material.</p><a href="sms:+15617982087">Text the farm ↗</a></div>
- <div><small>03</small><h3>Plan the move</h3><p>Call ahead to walk the rows and select specimens. Confirm pickup or discuss delivery access before scheduling a crew.</p><a href="tel:+15617982087">Call (561) 798-2087 ↗</a></div></div></div></section>
- <section class="wrap story" id="farm"><img loading="lazy" src="media/about-field-grown-rows.webp" alt="Watercolor of field-grown rows"><div><small>Our farm</small><h2>Walk the rows<br><em>in Loxahatchee.</em></h2><p>Choosing a matched row of palms or a specimen for an entry? Bring your plan to the farm. Compare trunk height, branching and spread before you arrange pickup.</p><p>We work with trade buyers across South Florida and consider large residential projects by request.</p><a class="btn" href="#contact">Plan a visit {icon('right')}</a></div></section>
+ <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
+ <section id="farm"><div class="wrap story"><div class="field"><img id="row" loading="lazy" src="media/row16.webp" alt="A row of Indian Laurel at Abel Tree Farm">
+ <div class="slides"><button aria-label="Previous farm photo">{icon('left')}</button><span aria-live="polite">Indian Laurel · 1 / 6</span><button aria-label="Next farm photo">{icon('right')}</button></div></div>
+ <div><small>Our family</small><h2>Four generations<br><em>of growers.</em></h2><p>Here on B Road in Loxahatchee, two trees of the same height can look quite different. One might have a clear trunk for a walkway. The other might branch low enough to screen a neighbor’s fence.</p><p>Bring your plans when you visit. We’ll walk the rows with you and help pick the right form for the space.</p><a class="btn" href="#contact">Plan a farm visit {icon('right')}</a></div></div></section>
+ <section id="how"><div class="wrap buying"><div><small>Wholesale orders</small><h2>Buying from<br><em>our farm.</em></h2><p>On a bid deadline? Call us with your list.</p><a href="tel:+15617982087">{icon('phone')} (561) 798-2087</a></div><div>
+ <details open><summary>How do I request a quote?</summary><p>Choose plants from the catalog or paste a spreadsheet. Include quantities, sizes, job location and your bid deadline. Review your list, then send the draft from your email app.</p><button data-quote>Build a quote list →</button></details>
+ <details><summary>Can I see the plants before ordering?</summary><p>Yes. Ask us for current photos or call ahead to walk the rows. We’ll confirm which sizes and quantities are available before you make the trip.</p><a href="#contact">Hours and directions →</a></details>
+ <details><summary>What if my plant isn’t listed?</summary><p>Add it to your quote as a custom plant. Tell us whether you need that exact variety or would consider a substitute. We’ll check and let you know.</p><button data-quote>Open quote list →</button></details>
+ <details><summary>How do pickup and delivery work?</summary><p>Confirm your pickup time before sending a truck. For delivery inquiries, include the job address, access limits and target date so we can discuss options and cost.</p></details>
+ <details><summary>Do you sell to homeowners?</summary><p>We’re a wholesale grower serving landscape professionals. We consider large residential and estate projects by request. Call before visiting to discuss your project.</p></details></div></div></section>
  {''.join(f'<template id="{p[0]}">{details(p)}</template>' for p in plants)}'''
 Path('index.html').write_text(shell(home,'Abel Tree Farm | Wholesale Trees, Palms & Hedges in Loxahatchee',business['description'],''))
 base='../'

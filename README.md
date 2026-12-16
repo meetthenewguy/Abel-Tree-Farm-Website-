@@ -20,3 +20,9 @@ Confirm stock feed ownership, permitted photography, varieties, measurements, ph
 - [Abel on PlantANT](https://www.plantant.com/nursery-availability/1008116/abel-tree-farm) supplies examples of plant form and dimensions. Listings do not establish current availability.
 - [Fish Branch inventory](https://fishbranchtreefarm.com/inventory/), [JWD availability](https://jwdtrees.com/availability/), [Becker](https://www.beckertreefarm.com/) and [Amplex quote intake](https://www.aboutamplex.com/request-a-quote) informed dual-name browsing, clear stock confirmation and bulk entry.
 - [Google link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) informed direct plant URLs.
+
+## Family farm revision · December 16, 2026
+
+The gate illustration introduces the farm. Compact list view uses reference photographs when available. The six-photo family section and ordering questions lead into directions. Verify acreage and generation count with the family before public release. No founding year or unverified customer promises are included.
+
+Design comparisons included [Moon Valley wholesale](https://www.moonvalleynurseries.com/wholesale), [J. Frank Schmidt](https://jfschmidt.com/about/), [Prides Corner](https://www.pridescorner.com/), [Bailey](https://www.baileynurseries.com/), [Bold Spring](https://www.boldspring.com/), [Angelica](https://angelicanurseries.com/), [Greenleaf](https://www.greenleafnursery.com/), [Iseli](https://www.iselinursery.com/), [Cherrylake](https://cherrylake.com/), [Dave Wilson](https://www.davewilson.com/), [Brandywine](https://www.brandywinetrees.com/) and [Johnson's](https://www.johnsonsnursery.com/).
