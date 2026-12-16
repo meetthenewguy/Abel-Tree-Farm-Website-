@@ -56,7 +56,7 @@ dialog.onclick=e=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
 };
 function normalize(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'')}
-const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens']};
+const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens'],'coconut-palm':['Coconut','Coco Palm'],'calophyllum':['Calophyllum tree']};
 function names(p){return [p[1],p[2],p[0],...(aliases[p[0]]||[])]}
 const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
 if($('#grow')){
@@ -77,16 +77,26 @@ if($('#grow')){
   function filter(active){
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
     let count=0;
-    all('article').forEach((card,i)=>{
-      const p=catalog[i], haystack=normalize([...names(p),p[3],p[4],p[5]].join(' '));
+    all('.grid article').forEach(card=>{
+      const p=catalog.find(p=>p[0]===card.dataset.id), haystack=normalize([...names(p),p[3],p[4],p[5]].join(' '));
       const categories=p[3].split(' ');
       card.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
         (use.value!==''&&!categories.includes(use.value))||!haystack.includes(normalize(search.value));
       if(!card.hidden)count++;
     });
-    $('#total').textContent=count+' plant'+(count===1?'':'s');
-    $('#missing').hidden=count>0;
+    let extra=0;
+    all('[data-inquiry-row]').forEach(row=>{
+      const categories=row.dataset.cats.split(' ');
+      row.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
+        (use.value!==''&&!categories.includes(use.value))||!normalize(row.dataset.search).includes(normalize(search.value));
+      if(!row.hidden)extra++;
+    });
+    $('#inquiry-plants').hidden=extra===0;
+    $('#total').textContent=count+' plant'+(count===1?'':'s')+(extra?' · '+extra+' inquiry options':'');
+    $('#missing').hidden=count+extra>0;
   }
+  all('[data-inquiry]').forEach(b=>b.onclick=()=>{items.push({name:b.dataset.inquiry,qty:1,size:'',spec:''});save();quote()});
+  filter(filters[0]);
   filters.forEach(b=>b.onclick=()=>filter(b));
   use.onchange=search.oninput=()=>filter($('.filters button:not(.mode)[aria-pressed=true]'));
   $('#reset').onclick=()=>{search.value='';use.value='';filter(filters[0]);search.focus()};

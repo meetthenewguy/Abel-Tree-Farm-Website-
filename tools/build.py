@@ -6,6 +6,7 @@ import re
 from html import escape as e
 import json
 plants=json.loads(Path('tools/catalog.json').read_text())
+inquiries=json.loads(Path('tools/inquiries.json').read_text())
 business=json.loads(Path('tools/business.json').read_text())
 origin='https://www.abeltreefarm.com/'
 release=os.environ.get('ABEL_PRODUCTION')=='1'
@@ -89,6 +90,9 @@ def shell(content,title,desc,path):
  <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
  <script type="application/json" id="data">{json.dumps(plants)}</script><script defer src="{base}js/farm.js"></script>{analytics_script()}</body></html>'''
+def inquiry_card(p):
+ slug,name,latin,cats=p
+ return f'<li data-inquiry-row="{e(slug)}" data-cats="{e(cats)}" data-search="{e(name+" "+latin+" "+cats)}"><div><b>{e(name)}</b><i>{e(latin)}</i></div><button type="button" data-inquiry="{e(name)}" aria-label="Request {e(name)}">{icon("plus")} Request</button></li>'
 base=''
 filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
@@ -97,9 +101,11 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  <div class="actions"><a class="btn" href="#grow">Browse plants {icon('right')}</a><button class="listlink" data-import>Import a plant list</button></div></div>
  </section>
  <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Common or botanical name"></label></div>
- <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">10 plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
+ <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">{len(plants)} plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
  <p class="hint">Sizes shown are examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span><span class="firm">FDACS firm no. {firm}</span></p>
- <div class="grid">{''.join(map(card,plants))}</div><p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
+ <div class="grid">{''.join(map(card,plants))}</div>
+ <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Common South Florida landscape varieties. Not confirmed as grown or in stock at Abel. Add them to your request and ask the farm.</p></div><ul>{''.join(map(inquiry_card,inquiries))}</ul></section>
+ <p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
  <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
  <section id="farm"><div class="wrap story"><div class="field"><img id="row" loading="lazy" src="media/row16.webp" alt="A row of Indian Laurel at Abel Tree Farm">
  <div class="slides"><button aria-label="Previous farm photo">{icon('left')}</button><span aria-live="polite">Indian Laurel · 1 / 6</span><button aria-label="Next farm photo">{icon('right')}</button></div></div>
