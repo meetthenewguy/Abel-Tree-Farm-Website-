@@ -22,8 +22,10 @@ def details(p):
  <p class="hint">Sizes are examples. The farm confirms current stock, pricing and timing.</p></div></div>'''
 def card(p):
  slug,name,latin,cats,sizes,*_=p
- photo=f' data-row="media/row{p[-1][0]}.webp"' if p[-1] else ''
- return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}"><div class="art"><img{photo} src="media/{slug}.webp" loading="lazy" width="520" height="400" alt=""></div><div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
+ row={'seagrape':2,'green-buttonwood':5,'green-island-ficus':10,'ficus-nitida':16}.get(slug,p[-1][0] if p[-1] else None)
+ image=f'row{row}' if row else slug
+ photo='Farm photo' if row else 'Illustration'
+ return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}"><div class="art"><img src="media/{image}.webp" loading="lazy" width="520" height="400" alt=""><span class="kind">{photo}</span></div><div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
 def shell(content,title,desc,path):
  home=base+'index.html' if base else ''
  return f'''<!doctype html><html lang="en"><head>
@@ -48,17 +50,17 @@ base=''
 filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
  <div class="wrap"><small>Loxahatchee, Florida</small><h1>Wholesale trees,<br><em>palms &amp; hedges.</em></h1>
- <p>We’re a family of growers on 56 acres in Palm Beach County. Bring us your planting plan or come walk the rows with us.</p>
- <div class="actions"><a class="btn" href="#grow">What we grow {icon('right')}</a><button class="listlink" data-import>Import a plant list</button></div></div>
+ <p>We’re a family of growers on 56 acres in Palm Beach County.</p>
+ <div class="actions"><a class="btn" href="#grow">Browse plants {icon('right')}</a><button class="listlink" data-import>Import a plant list</button></div></div>
  </section>
- <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Search by common or botanical name"></label></div>
+ <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Common or botanical name"></label></div>
  <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">10 plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
- <p class="hint">Sizes are examples. <a href="tel:+15617982087">Call us</a> for current counts and pricing.</p>
+ <p class="hint">Sizes shown are examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span></p>
  <div class="grid">{''.join(map(card,plants))}</div><p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
  <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
  <section id="farm"><div class="wrap story"><div class="field"><img id="row" loading="lazy" src="media/row16.webp" alt="A row of Indian Laurel at Abel Tree Farm">
  <div class="slides"><button aria-label="Previous farm photo">{icon('left')}</button><span aria-live="polite">Indian Laurel · 1 / 6</span><button aria-label="Next farm photo">{icon('right')}</button></div></div>
- <div><small>Our family</small><h2>Four generations<br><em>of growers.</em></h2><p>Here on B Road in Loxahatchee, two trees of the same height can look quite different. One might have a clear trunk for a walkway. The other might branch low enough to screen a neighbor’s fence.</p><p>Bring your plans when you visit. We’ll walk the rows with you and help pick the right form for the space.</p><a class="btn" href="#contact">Plan a farm visit {icon('right')}</a></div></div></section>
+ <div><small>Our family</small><h2>Four generations<br><em>of growers.</em></h2><p>We’re the Abels. When you visit our farm on B Road, bring your planting plan. We’ll walk the rows together.</p><p>Take a green buttonwood, for example. For a walkway, we’d look for a clear trunk. For privacy, we’d look for branches all the way to the ground.</p><a class="btn" href="#contact">Plan a farm visit {icon('right')}</a></div></div></section>
  <section id="how"><div class="wrap buying"><div><small>Wholesale orders</small><h2>Buying from<br><em>our farm.</em></h2><p>On a bid deadline? Call us with your list.</p><a href="tel:+15617982087">{icon('phone')} (561) 798-2087</a></div><div>
  <details open><summary>How do I request a quote?</summary><p>Choose plants from the catalog or paste a spreadsheet. Include quantities, sizes, job location and your bid deadline. Review your list, then send the draft from your email app.</p><button data-quote>Build a quote list →</button></details>
  <details><summary>Can I see the plants before ordering?</summary><p>Yes. Ask us for current photos or call ahead to walk the rows. We’ll confirm which sizes and quantities are available before you make the trip.</p><a href="#contact">Hours and directions →</a></details>

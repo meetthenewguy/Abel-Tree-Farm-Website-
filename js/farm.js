@@ -58,9 +58,6 @@ if($('#grow')){
   const search=$('.search input'), filters=all('.filters button:not(.mode)'), use=$('#use'),mode=$('#mode');
   mode.onclick=()=>{
     const list=$('.grid').classList.toggle('compact');
-    all('article img[data-row]').forEach(img=>{
-      img.src=list?img.dataset.row:'media/'+img.closest('article').dataset.id+'.webp';
-    });
     $('span',mode).textContent=list?'Card view':'List view';
     mode.setAttribute('aria-label',list?'Card view':'List view');
   };
