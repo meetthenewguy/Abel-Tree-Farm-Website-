@@ -129,10 +129,12 @@ for slug,(title,intro,sections) in guides.items():
   sections=[(h, 'This site uses Cloudflare Web Analytics to count visits and measure page performance. Cloudflare processes limited technical information, including page and referrer information and browser performance metrics. The quote builder does not send your plant rows, project details or contact fields to analytics. The catalog sets no advertising or tracking cookies. Hosting providers may process IP addresses and request logs. External links have separate privacy practices.' if h=='Cookies, hosting and links' else t) for h,t in sections]
  elif slug=='privacy' and release:
   sections=[(h,t.replace('This private preview requires ChatGPT sign-in. ','') if h=='Cookies, hosting and links' else t) for h,t in sections]
+ if slug=='privacy':
+  sections=[(h,t+' The catalog emits local browser interaction signals for phone, email and quote actions. These signals are not stored or transmitted to any analytics service.' if h=='Cookies, hosting and links' else t) for h,t in sections]
  if release:
   sections=[(h,t.replace('This preview does not','This website does not').replace(' and the private preview sign-in','')) for h,t in sections]
  blocks=''.join(f'<section><h2>{e(h)}</h2><p>{e(t)}</p></section>' for h,t in sections)
- draft='<p class="draft">Draft buyer guide · Your written order sets the agreed terms.</p>' if slug=='wholesale' else ''
+ draft=('<p class="draft">Your written order sets the agreed terms.</p>' if release else '<p class="draft">Draft buyer guide · Your written order sets the agreed terms.</p>') if slug=='wholesale' else ''
  body=f'''<div class="wrap guide"><div><small>Abel Tree Farm</small><h1>{e(title)}</h1><p class="intro">{e(intro)}</p>{draft}
  <div class="help"><b>Talk to the farm</b><a href="tel:+15617982087">(561) 798-2087</a><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></div><a href="index.html#grow">← Back to plants</a></div>
  <div>{blocks}<p class="hint">{"Updated" if release else "Preview"} · December 16, 2026</p></div></div>'''

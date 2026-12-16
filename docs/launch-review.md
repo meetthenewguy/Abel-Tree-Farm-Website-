@@ -14,3 +14,6 @@ Private preview only. Keep noindex, production hosting, DNS and main unchanged. 
 
 ## V2.4 measurement gate
 - [ ] Verify Search Console after public release; submit the sitemap. Cloudflare token and account access must be supplied, privacy policy reviewed, and live beacon validated. Default preview is non-indexable and has no network tracking. For conversion event reporting, select and approve a collector separately. See [SEO launch guide](seo-launch.md).
+
+## V2.4 production release authorization — December 16, 2026
+User authorized publication of the reviewed build. Claude reviewed the V2.3 screenshot packet and code, then advised on the V2.4 release plan; preview-only copy and robots directives are corrected for release, 404 stays noindex. The privacy page explicitly distinguishes local click-intent signals from network analytics. Existing public contact details are retained, plant availability is illustrative, buyer guidance is not an invented binding contract. Remaining owner follow-ups: actual nursery certificate, contact routing, image permissions in writing, confirmed farm facts, real-device accessibility, and legal review. Cloudflare and conversion analytics are intentionally inactive pending configuration. Search Console verification follows the production deployment. The backup branch pre-v2.4 retains the original live revision.

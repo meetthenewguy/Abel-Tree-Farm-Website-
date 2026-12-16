@@ -2,7 +2,9 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlparse
-import json, xml.etree.ElementTree as ET
+import json, os, xml.etree.ElementTree as ET
+release=os.environ.get("ABEL_PRODUCTION")=="1"
+configured=bool(json.loads(Path("tools/seo.json").read_text()).get("cloudflare_web_analytics_token"))
 
 class Page(HTMLParser):
     def __init__(self,text):
@@ -25,7 +27,7 @@ canonical=set()
 for f in files:
     text=f.read_text(); page=Page(text)
     assert len(page.find('meta','name','robots'))==1
-    assert page.find('meta','name','robots')[0]['content']=='noindex,follow',f
+    assert page.find('meta','name','robots')[0]['content']==('index,follow,max-image-preview:large' if release and f.name!='404.html' else 'noindex,follow'),f
     url=page.find('link','rel','canonical')[0]['href']
     assert url==origin+('' if f.name=='index.html' else str(f)),f
     assert url not in canonical; canonical.add(url)
@@ -35,7 +37,10 @@ for f in files:
         assert len(page.find('meta','property',key))==1,(f,key)
     img=page.find('meta','property','og:image')[0]['content']
     assert Path(urlparse(img).path.lstrip('/')).is_file(),img
-    assert 'js/analytics.js' not in text and 'static.cloudflareinsights.com' not in text
+    assert ('js/analytics.js' in text)==(release and configured),f
+    assert 'static.cloudflareinsights.com' not in text
+    if release:
+        assert 'private preview' not in text.lower() and 'Preview ·' not in text and 'Draft buyer guide' not in text,f
     assert len(page.graphs)==1
     graph=page.graphs[0]['@graph']
     assert sum(n['@type']=='LocalBusiness' for n in graph)==1
