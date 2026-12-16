@@ -1,0 +1,195 @@
+'use strict';
+const $ = (s,root=document) => root.querySelector(s);
+const all = (s,root=document) => [...root.querySelectorAll(s)];
+const catalog = JSON.parse($('#data').textContent);
+const menu = $('.menu'), nav = $('nav'), dialog = $('dialog'), panel = $('#panel');
+const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const key = 'abel.quote.v2';
+let items = [], project = {}, scene = 0;
+try {
+  const stored = JSON.parse(localStorage.getItem(key));
+  if (Array.isArray(stored)) items = stored;
+} catch {}
+function save(){
+  $('.count').textContent = items.length;
+  try { localStorage.setItem(key,JSON.stringify(items)); } catch {}
+}
+save();
+function toggleMenu(open){
+  menu.setAttribute('aria-expanded',String(open));
+  nav.classList.toggle('show',open);
+}
+menu.onclick = () => toggleMenu(!nav.classList.contains('show'));
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && nav.classList.contains('show')){toggleMenu(false);menu.focus()}
+});
+function show(html){
+  panel.innerHTML=html;
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+  $('.close').focus({preventScroll:true});
+}
+$('.close').onclick=()=>dialog.close();
+dialog.onclick=e=>{
+  if(e.target!==dialog)return;
+  const b=dialog.getBoundingClientRect();
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
+};
+function normalize(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'')}
+const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens']};
+function names(p){return [p[1],p[2],p[0],...(aliases[p[0]]||[])]}
+const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
+if($('#grow')){
+  const pictures=[['hero-gate','the Abel Tree Farm gate'],['palm-avenue','a palm avenue'],['shade-tree-rows','shade trees']];
+  all('.slides button').forEach((b,i)=>b.onclick=()=>{
+    scene=(scene+(i?1:2))%3;
+    $('#scene').src='media/'+pictures[scene][0]+'.webp';
+    $('#scene').alt='Watercolor of '+pictures[scene][1];
+    $('.slides span').textContent='0'+(scene+1)+'  /  03';
+  });
+  const search=$('.search input'), filters=all('.filters button');
+  function filter(active){
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
+    let count=0;
+    all('article').forEach((card,i)=>{
+      const p=catalog[i], haystack=normalize([...names(p),p[3],p[4],p[5]].join(' '));
+      card.hidden=!(active===filters[0]||p[3].split(' ').includes(active.textContent))||!haystack.includes(normalize(search.value));
+      if(!card.hidden)count++;
+    });
+    $('#total').textContent=count+' plant'+(count===1?'':'s');
+    $('#missing').hidden=count>0;
+  }
+  filters.forEach(b=>b.onclick=()=>filter(b));
+  search.oninput=()=>filter($('.filters [aria-pressed=true]'));
+  $('#reset').onclick=()=>{search.value='';filter(filters[0]);search.focus()};
+  all('[data-open]').forEach(b=>b.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    const id=b.dataset.open;
+    show($('#'+id).innerHTML+'<a class="permalink" href="inventory/'+id+'.html">Open plant page ↗</a>');
+  });
+  if(['#availability','#inventoryGrid'].includes(location.hash))$('#grow').scrollIntoView();
+  if(['#visit','#area'].includes(location.hash))$('#contact').scrollIntoView();
+  if(location.hash==='#services')$('#how').scrollIntoView();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-photo]');
+  if(!t)return;
+  const detail=t.closest('.detail');
+  $('.focus',detail).src=t.dataset.photo;
+  $('figcaption',detail).textContent=t.getAttribute('aria-label')+' · Reference only';
+  all('[data-photo]',detail).forEach(b=>b.setAttribute('aria-pressed',String(t===b)));
+});
+document.addEventListener('submit',e=>{
+  if(!e.target.matches('.add'))return;
+  e.preventDefault();
+  const form=e.target, plant=catalog.find(p=>p[0]===form.dataset.id);
+  const size=form.elements.size.value, qty=Number(form.elements.qty.value);
+  const prior=items.find(r=>!r.spec&&r.name===plant[1]&&r.size===size);
+  if(prior && Number(prior.qty)+qty<=99999)prior.qty=Number(prior.qty)+qty;
+  else items.push({name:plant[1],size,qty});
+  save(); quote();
+});
+function importList(){
+  show(`<small>Wholesale ordering</small><h2>Import a plant list</h2>
+  <p>Paste columns from a spreadsheet or choose a CSV file. Use one row per plant, in this order: plant, quantity, size, optional specifications. Leave the size blank if you need advice.</p>
+  <label>CSV or tab-separated file<input type="file" id="file" accept=".txt,.csv,.tsv"></label>
+  <p><label>Plant, quantity, size, specifications<textarea id="paste" rows="6" placeholder="Areca Palm, 12, 25G&#10;Podocarpus, 30, 15G"></textarea></label></p>
+  <p role="alert" id="error"></p><div class="actions"><button class="btn" id="parse">Review list →</button><button class="btn light" id="example">Try sample</button><button id="back">Back to quote</button></div>
+  <p class="hint">Processing stays on this device. Rows are added to your existing list. Unfilled template rows are skipped. No files are sent.</p>`);
+  $('#back').onclick=quote;
+  $('#example').onclick=()=>{$('#paste').value='Areca Palm, 12, 25G\nPodocarpus, 30, 15G\nRoyal Palm, 4, 12 ft clear trunk'};
+  $('#file').onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    $('#paste').value='';
+    if(file.size>250000){$('#error').textContent='Choose a CSV under 250 KB.';return}
+    try{$('#paste').value=await file.text();$('#error').textContent=''}catch{$('#error').textContent='Could not read file. Paste the rows instead.'}
+  };
+  $('#parse').onclick=()=>{
+    try{
+      const raw=$('#paste').value.trim();
+      if(!raw) throw Error('Paste a list or try the sample.');
+      const rows=raw.split(/\r?\n/).filter(s=>s.trim());
+      if(rows.length>501) throw Error('Split your list into batches of 500 plants.');
+      const added=[];
+      rows.forEach((s,i)=>{
+        const cells=columns(s);
+        const [name,qty,size='',spec='']=cells;
+        if(!i&&/^(plant|name|plant name|species)$/i.test(name)&&/^(quantity|qty|count)$/i.test(qty))return;
+        if(!qty && !spec && catalog.some(p=>p[1]===name && p[4].split('|')[0]===size) && /^Plant,Quantity,Size,Specifications/i.test(rows[0]))return;
+        if(cells.length>4||!name||!/^\d{1,5}$/.test(qty)||Number(qty)<1)throw Error('Check row '+(i+1)+'. Use plant, quantity (1–99999), size, optional specifications.');
+        if(name||qty||size)added.push({name,size,spec,qty:Number(qty)});
+      });
+      if(!added.length)throw Error('Add at least one plant below the header.');
+      items.push(...added);save();quote();
+    }catch(err){$('#error').textContent=err.message}
+  };
+}
+function columns(line){
+  const separator=line.includes('\t')?'\t':',';
+  let quoted=false,chunk='',cells=[];
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'&&quoted&&line[i+1]==='"'){chunk+='"';i++}
+    else if(c==='"'&&(quoted||!chunk.trim()))quoted=!quoted;
+    else if(!quoted&&c===separator){cells.push(chunk.trim());chunk=''}
+    else chunk+=c;
+  }
+  if(quoted)throw Error('Check the quotation marks in your list.');
+  return [...cells,chunk.trim()];
+}
+const fields={buyer:'Name or company',reply:'Phone or email',city:'Project city',date:'Needed by',method:'Pickup or delivery',deadline:'Quote due by',notes:'Delivery, pickup, access or substitutions'};
+function flag(r){
+  const p=match(r.name);
+  if(!p)return 'Unlisted plant · Confirm name with farm';
+  if(!p[4].split('|').some(s=>normalize(s)===normalize(r.size)))return 'Custom size · Confirm with farm';
+  return '';
+}
+function quote(){
+  show(`<small>Abel Tree Farm</small><h2>Quote list</h2>
+  <p>${items.length?'Check quantities and sizes. The farm confirms availability and pricing.':'Add plants from the catalog or import a planting schedule.'}</p>
+  <div class="actions"><button class="btn light" id="more">Explore plants</button><button class="btn light" id="import">Import plant list</button><button id="custom">+ Custom plant</button></div>
+  <form id="builder">${items.map((r,i)=>`<div class="line" data-index="${i}">
+  <label>Plant<input required name="name" value="${escapeHTML(r.name)}"></label>
+  <label>Size<input name="size" value="${escapeHTML(r.size)}" placeholder="Advise"></label>
+  <label>Qty<input name="qty" required type="number" min="1" max="99999" value="${escapeHTML(r.qty)}"></label>
+  <label class="spec">Specifications (optional)<input name="spec" placeholder="Height, clear trunk, caliper, grade" value="${escapeHTML(r.spec||'')}"></label><button type="button" aria-label="Remove row ${i+1}">Remove</button><span class="flag">${flag(r)}</span></div>`).join('')}
+  ${items.length?`<h3>Project details</h3><p class="hint">Optional. Plant rows are saved on this browser when storage is available. Contact details stay in this tab.</p>
+  <div class="fields">${Object.entries(fields).map(([k,label])=>`<label class="${k==='notes'?'full':''}">${label}<input name="${k}" value="${escapeHTML(project[k]||'')}"></label>`).join('')}</div>
+  <button class="btn">Review request →</button>`:''}</form>`);
+  $('#more').onclick=()=>{dialog.close();if($('#grow'))$('#grow').scrollIntoView();else location.href='../index.html#grow'};
+  $('#import').onclick=importList;
+  $('#custom').onclick=()=>{items.push({name:'',qty:1,size:''});save();quote();all('.line input[name=name]').at(-1).focus()};
+  all('.line').forEach((line,i)=>{
+    $('button',line).onclick=()=>{items.splice(i,1);save();quote()};
+    line.oninput=e=>{
+      items[i][e.target.name]=e.target.value;
+      $('.flag',line).textContent=flag(items[i]);save();
+    };
+  });
+  all('.fields input').forEach(el=>el.oninput=()=>project[el.name]=el.value);
+  $('#builder').onsubmit=e=>{
+    e.preventDefault();
+    for(const input of all('.line input[name=name]')){
+      if(!input.value.trim()){input.value='';input.reportValidity();return}
+    }
+    review();
+  };
+}
+function review(){
+  const message=['Abel Tree Farm | Availability request','',...items.map(r=>r.qty+' × '+r.name+' — '+(r.size||'Please advise')+(r.spec?' · '+r.spec:'')),'',
+    ...Object.keys(fields).filter(k=>project[k]).map(k=>fields[k]+': '+project[k]),'','Please confirm sizes, quantities, pricing, order minimums and earliest pickup or delivery.'].join('\n');
+  show(`<small>Review before sending</small><h2>Availability request</h2><p class="hint">Nothing has been sent. Send the draft from your email app or share the downloaded list with abeltreefarm@aol.com.</p>
+  <pre>${escapeHTML(message)}</pre><div class="actions"><a class="btn" id="email">Open email draft ↗</a><button class="btn light" id="download">Download list</button><button id="print">Print</button><button id="edit">Edit list</button></div><p class="hint" id="long"></p><p>Need an answer quickly? <a href="tel:+15617982087">Call (561) 798-2087</a> or <a href="sms:+15617982087">text the farm</a>.</p>`);
+  const url='mailto:abeltreefarm@aol.com?subject=Wholesale%20availability%20request&body='+encodeURIComponent(message);
+  $('#email').href=url.length<1900?url:'mailto:abeltreefarm@aol.com?subject=Wholesale%20availability%20request';
+  if(url.length>=1900)$('#long').textContent='This list is long. Download it and attach the file to the blank email draft.';
+  $('#edit').onclick=quote;$('#print').onclick=()=>window.print();
+  $('#download').onclick=()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([message],{type:'text/plain'}));
+    a.download='Abel-plant-list.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+}
+all('[data-quote]').forEach(b=>b.onclick=quote);
+all('[data-import]').forEach(b=>b.onclick=importList);

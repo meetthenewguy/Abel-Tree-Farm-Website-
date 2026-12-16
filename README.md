@@ -1,26 +1,22 @@
-# Abel Tree Farm website preview package
+# Abel Tree Farm · Version 2 preview
 
-Production-static preview for `abeltreefarm.com`. Built as a static website with external CSS and JavaScript, no framework, no build step, and generated architectural-watercolor placeholder assets.
+This branch is for review only. Keep main, the custom domain and the live hosting configuration unchanged. The preview pages use noindex. Remove that directive only for an approved production release.
 
-## Files
+## Run and maintain
 
-- `index.html` — main website
-- `404.html` — branded 404 page
-- `css/styles.css` — design system and layout
-- `js/main.js` — menu, inventory filters, reveal motion, honest Netlify form handling
-- `images/` — generated watercolor placeholder assets
-- `robots.txt` and `sitemap.xml` — SEO basics
-- `netlify.toml` and `_headers` — deployment headers and CSP
-- `docs/` — decision log, asset plan, image prompts, launch blockers
+Serve the repository root as a static site. No runtime packages or third-party JavaScript are required. The existing 404 page still uses the original stylesheet. Run `python3 tools/build.py` from the project root after changing the HTML template, tools/business.json or tools/catalog.json. Commit the regenerated HTML, plant-list.csv and sitemap together. Each catalog row holds slug, common name, botanical name, filter categories, sample size choices separated by pipes, use, estimator notes, optional example specification and photo numbers. Numbered WebP images come from the species-named PNGs in images, sorted by filename. Reference artwork comes from the existing watercolor files. DM Sans and Source Serif 4 are self-hosted with their licenses.
 
-## Preview
+## Buyer workflow
 
-Open `index.html` in a browser. Form submission will show a failure message locally because there is no Netlify form server in local file preview. That is intentional. It prevents fake success.
+A plant link opens a quick view with a link to its own static page. The quote list stores only plant rows in local storage. Project details remain in page memory. CSV or TSV imports accept one line per item in plant, quantity, size, optional specification order. Quoted CSV fields may contain commas. The downloadable template skips unchanged blank-quantity rows. Buyers can edit an unlisted item, print, download text or prepare a mail draft. Long lists need manual attachment. No submissions, live inventory, pricing, AI extraction or tracking are configured.
 
-## Launch requirement
+## Review before launch
 
-Deploy to Netlify or Cloudflare Pages, configure form notifications, test a real submission, replace generated illustrations with approved real farm photography where possible, and rerun Lighthouse plus real-device testing before calling this launch-ready.
+Confirm stock feed ownership, permitted photography, varieties, measurements, phone and SMS routing, hours, pickup and delivery terms with the grower. Verify production inquiry delivery end to end before promising confirmations. Test real iPhone mail, Android and keyboard flows. Retire the draft noindex directive only after signoff. Check the production host and CSP with final URLs. Legacy planning notes in docs predate this preview.
 
-## Repository recommendation
+## Research reviewed December 16, 2026
 
-Use a dedicated GitHub repository for this project, preferably `abel-tree-farm`, with the static site files at the repository root. Keep generated placeholder images in `images/` until approved real photography replaces them. Use pull requests for future content, image, and SEO updates.
+- [Abel Tree Farm](https://www.abeltreefarm.com/) supplies the contact details, artwork, uses and sample size baseline.
+- [Abel on PlantANT](https://www.plantant.com/nursery-availability/1008116/abel-tree-farm) supplies examples of plant form and dimensions. Listings do not establish current availability.
+- [Fish Branch inventory](https://fishbranchtreefarm.com/inventory/), [JWD availability](https://jwdtrees.com/availability/), [Becker](https://www.beckertreefarm.com/) and [Amplex quote intake](https://www.aboutamplex.com/request-a-quote) informed dual-name browsing, clear stock confirmation and bulk entry.
+- [Google link guidance](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) informed direct plant URLs.
