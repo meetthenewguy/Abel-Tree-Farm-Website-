@@ -30,3 +30,7 @@ Design comparisons included [Moon Valley wholesale](https://www.moonvalleynurser
 ## V2.3 private review
 
 Read [the release checklist](docs/launch-review.md) before considering a public release. The shared footer links to privacy, accessibility and draft wholesale pages generated from tools/guides.json. The only registration identifier shown is the FDACS firm number. Maintain tools/build.py and the printed request in js/farm.js together. No website order, automatic email delivery, analytics collection or payment integration is enabled.
+
+## V2.4 search and measurement upgrade
+
+The default build stays noindex and sends no analytics. The public Search Console verification tag is prepared for the farm's exact HTTPS www property in the owner's existing Google account. It cannot be verified until the approved release reaches the production domain. The Cloudflare Web Analytics loader is implemented but not configured; enter the site-specific public beacon token in tools/seo.json after account setup. Event hooks only dispatch anonymous action labels and known catalog slugs locally; Cloudflare Web Analytics is not a conversion-event collector. See [SEO and measurement launch guide](docs/seo-launch.md). Production build is deliberately explicit: `ABEL_PRODUCTION=1 python3 tools/build.py`. Do not commit generated production pages or change main before approval.

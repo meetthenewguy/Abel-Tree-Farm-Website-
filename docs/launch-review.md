@@ -11,3 +11,6 @@ Private preview only. Keep noindex, production hosting, DNS and main unchanged. 
 - [ ] Confirm providers, access logs, actual data retention, deletion handling and privacy contact. Reassess disclosures and consent before adding advertising, analytics, marketing, new embeds or a submission service. Verify independent host behavior. No browser test can establish off-site handling.
 - [ ] Test with assistive technology and real devices, including VoiceOver and NVDA, zoom, focus visibility, navigation and print. Resolve any findings against [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Check image descriptions against originals.
 - [ ] Test mail drafts with approved test data and mailbox owner consent on supported devices. Check large-list attachment instructions, printed copies, screen reader output and links after deployment. Confirm canonical URLs, production security headers, social preview and sitemap before lifting noindex. No release without separate approval.
+
+## V2.4 measurement gate
+- [ ] Verify Search Console after public release; submit the sitemap. Cloudflare token and account access must be supplied, privacy policy reviewed, and live beacon validated. Default preview is non-indexable and has no network tracking. For conversion event reporting, select and approve a collector separately. See [SEO launch guide](seo-launch.md).

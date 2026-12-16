@@ -1,11 +1,46 @@
 """Generate static pages from the reviewed catalog. Run from repository root."""
 from pathlib import Path
 import csv
+import os
+import re
 from html import escape as e
 import json
 plants=json.loads(Path('tools/catalog.json').read_text())
 business=json.loads(Path('tools/business.json').read_text())
-business['image']='https://www.abeltreefarm.com/media/hero-gate.webp'
+origin='https://www.abeltreefarm.com/'
+release=os.environ.get('ABEL_PRODUCTION')=='1'
+seo=json.loads(Path('tools/seo.json').read_text())
+token=seo.get('cloudflare_web_analytics_token','')
+if token and not re.fullmatch(r'[0-9a-fA-F]{32}',token):
+ raise ValueError('Cloudflare Web Analytics token must be 32 hexadecimal characters')
+business['image']=origin+'media/hero-gate.webp'
+business['@type']='LocalBusiness'
+business['@id']=origin+'#farm'
+business['sameAs']=['https://instagram.com/abeltreefarm','https://www.facebook.com/profile.php?id=100066695918594']
+website={'@type':'WebSite','@id':origin+'#website','url':origin,'name':'Abel Tree Farm','publisher':{'@id':business['@id']}}
+def metadata(title,desc,path):
+ url=origin+path
+ plant=next((p for p in plants if path=='inventory/'+p[0]+'.html'),None)
+ image=origin+('media/row'+str(plant[-1][0])+'.webp' if plant and plant[-1] else 'media/'+plant[0]+'.webp' if plant else 'images/abel-tree-farm-og.jpg')
+ graph=[{k:v for k,v in business.items() if k!='@context'},website]
+ page={'@type':'WebPage','@id':url+'#page','url':url,'name':title,'description':desc,'isPartOf':{'@id':website['@id']},'about':{'@id':business['@id']}}
+ if path and path!='404.html':
+  crumb={'@type':'BreadcrumbList','@id':url+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':1,'name':'Abel Tree Farm','item':origin},{'@type':'ListItem','position':2,'name':plant[1] if plant else title.split(' | ')[0],'item':url}]}
+  graph.append(crumb)
+  page['breadcrumb']={'@id':crumb['@id']}
+ if plant:
+  # No Offer, inventory count, price or review exists; never fabricate rich-result data.
+  entity={'@type':'Thing','@id':url+'#plant','name':plant[1],'alternateName':plant[2],'description':plant[5]+' '+plant[6],'image':image}
+  graph.append(entity)
+  page['mainEntity']={'@id':entity['@id']}
+ graph.append(page)
+ robots='index,follow,max-image-preview:large' if release and path!='404.html' else 'noindex,follow'
+ verification=('<meta name="google-site-verification" content="'+e(seo['google_site_verification'])+'">') if not path and seo.get('google_site_verification') else ''
+ return f'<meta name="robots" content="{robots}"><meta name="description" content="{e(desc)}">{verification}<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Abel Tree Farm"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{image}"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False).replace("<","\\u003c")}</script>'
+def analytics_script():
+ if not (release and token): return ''
+ return '<script defer src="'+base+'js/analytics.js" data-token="'+e(token)+'"></script>'
+
 icons={'list':'M8 5H4v16h16V5h-4 M9 3h6v4H9z M8 12h8 M8 16h6','right':'M4 12h16m-6-6 6 6-6 6','left':'M20 12H4m6-6-6 6 6 6','plus':'M12 4v16M4 12h16','search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6','pin':'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','menu':'M3 7h18M3 16h18','phone':'M7 3H4C1 3 4 19 19 21q2 0 2-2v-3l-5-2-2 2q-4-2-6-6l2-2z','close':'M5 5l14 14M19 5 5 19'}
 def icon(n):return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icons[n]}"/></svg>'
 def options(sizes):
@@ -38,10 +73,9 @@ def shell(content,title,desc,path):
  home=base+'index.html' if base else ''
  return f'''<!doctype html><html lang="en"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)}</title>
- <meta name="robots" content="noindex"><meta name="description" content="{e(desc)}"><meta name="theme-color" content="#163e31">
- <link rel="canonical" href="https://www.abeltreefarm.com/{path}"><meta property="og:title" content="{e(title)}"><meta property="og:image" content="{business['image']}">
+ {metadata(title,desc,path)}<meta name="theme-color" content="#163e31">
  <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css">
- <script type="application/ld+json">{json.dumps(business)}</script></head><body data-base="{base}">
+ </head><body data-base="{base}">
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>
  <nav id="links"><a href="{home}#grow">What we grow</a><a href="{home}#farm">Our family</a><a href="{home}#how">How to buy</a><a href="{home}#contact">Contact</a></nav>
@@ -54,12 +88,12 @@ def shell(content,title,desc,path):
  <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div>
  <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
- <script type="application/json" id="data">{json.dumps(plants)}</script><script defer src="{base}js/farm.js"></script></body></html>'''
+ <script type="application/json" id="data">{json.dumps(plants)}</script><script defer src="{base}js/farm.js"></script>{analytics_script()}</body></html>'''
 base=''
 filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
  <div class="wrap"><small>Loxahatchee, Florida</small><h1>Wholesale trees,<br><em>palms &amp; hedges.</em></h1>
- <p>We’re a family of growers on 56 acres in Palm Beach County.</p>
+ <p>We’re a family of growers on 56 acres in Palm Beach County, serving landscape professionals across South Florida.</p>
  <div class="actions"><a class="btn" href="#grow">Browse plants {icon('right')}</a><button class="listlink" data-import>Import a plant list</button></div></div>
  </section>
  <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Common or botanical name"></label></div>
@@ -83,19 +117,27 @@ paths=['']
 for p in plants:
  path='inventory/'+p[0]+'.html'
  paths.append(path)
- inner='<section class="wrap specimen"><a href="../index.html#grow">← Plant catalog</a>'+details(p).replace('h2>','h1>')+'</section>'
- Path(path).write_text(shell(inner,p[1]+' | Wholesale in Loxahatchee · Abel Tree Farm',p[5]+' Request sizes and pricing from Abel Tree Farm.',path))
+ related=[x for x in plants if x!=p and set(x[3].split())&set(p[3].split())][:3]
+ links=''.join(f'<li><a href="{x[0]}.html">{e(x[1])}</a> · <i>{e(x[2])}</i></li>' for x in related)
+ inner='<section class="wrap specimen"><a href="../index.html#grow">← Plant catalog</a>'+details(p).replace('h2>','h1>')+f'<section class="related"><h2>More plants to explore</h2><ul>{links}</ul><p><a href="../wholesale.html">How wholesale orders work</a> · <a href="../index.html#contact">Visit our Loxahatchee farm</a></p></section></section>' 
+ Path(path).write_text(shell(inner,p[1]+' Wholesale | Abel Tree Farm, Loxahatchee FL',p[1]+' ('+p[2]+') at Abel Tree Farm in Loxahatchee, Florida. '+p[5]+' Ask for current wholesale sizes and pricing.',path))
 base=''
 for slug,(title,intro,sections) in guides.items():
  path=slug+'.html'
  paths.append(path)
+ if slug=='privacy' and release and token:
+  sections=[(h, 'This site uses Cloudflare Web Analytics to count visits and measure page performance. Cloudflare processes limited technical information, including page and referrer information and browser performance metrics. The quote builder does not send your plant rows, project details or contact fields to analytics. The catalog sets no advertising or tracking cookies. Hosting providers may process IP addresses and request logs. External links have separate privacy practices.' if h=='Cookies, hosting and links' else t) for h,t in sections]
+ elif slug=='privacy' and release:
+  sections=[(h,t.replace('This private preview requires ChatGPT sign-in. ','') if h=='Cookies, hosting and links' else t) for h,t in sections]
+ if release:
+  sections=[(h,t.replace('This preview does not','This website does not').replace(' and the private preview sign-in','')) for h,t in sections]
  blocks=''.join(f'<section><h2>{e(h)}</h2><p>{e(t)}</p></section>' for h,t in sections)
  draft='<p class="draft">Draft buyer guide · Your written order sets the agreed terms.</p>' if slug=='wholesale' else ''
  body=f'''<div class="wrap guide"><div><small>Abel Tree Farm</small><h1>{e(title)}</h1><p class="intro">{e(intro)}</p>{draft}
  <div class="help"><b>Talk to the farm</b><a href="tel:+15617982087">(561) 798-2087</a><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></div><a href="index.html#grow">← Back to plants</a></div>
- <div>{blocks}<p class="hint">Preview · December 16, 2026</p></div></div>'''
+ <div>{blocks}<p class="hint">{"Updated" if release else "Preview"} · December 16, 2026</p></div></div>'''
  Path(path).write_text(shell(body,title+' | Abel Tree Farm',intro,path))
-Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>https://www.abeltreefarm.com/'+x+'</loc></url>' for x in paths)+'</urlset>')
+Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>https://www.abeltreefarm.com/'+x+'</loc></url>' for x in paths)+'</urlset>')
 
 with open('plant-list.csv','w',newline='',encoding='utf-8-sig') as out:
  writer=csv.writer(out,lineterminator='\n')

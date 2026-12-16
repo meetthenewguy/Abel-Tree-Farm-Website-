@@ -282,3 +282,9 @@ footer a:focus-visible,#farm a:focus-visible{outline-color:#ffdc8c}
  #panel .actions>:first-child,#panel .actions>:last-child:nth-child(even){grid-column:1/-1}
  .field img{width:100%}
 }
+
+/* Related inventory is a crawlable, keyboard-friendly route between plant pages. */
+.related{margin:2rem 0 0;padding:1.5rem 0;border-top:1px solid #d3d9ce}
+.related h2{font-size:1.45rem;margin:0 0 .75rem}
+.related ul{padding-left:1.2rem;line-height:1.8}
+.related a{text-decoration:underline;text-underline-offset:.15em}

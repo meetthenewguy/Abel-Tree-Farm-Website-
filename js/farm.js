@@ -117,7 +117,7 @@ document.addEventListener('submit',e=>{
   const prior=items.find(r=>!r.spec&&r.name===plant[1]&&r.size===size);
   if(prior && Number(prior.qty)+qty<=99999)prior.qty=Number(prior.qty)+qty;
   else items.push({name:plant[1],size,qty});
-  save(); quote();
+  measureIntent("quote_add",plant[0]); save(); quote();
 });
 function importList(){
   show(`<small>Wholesale ordering</small><h2>Import a plant list</h2>
@@ -153,7 +153,7 @@ function importList(){
       });
       if(!added.length)throw Error('Add at least one plant below the header.');
       if(added.length>500)throw Error('Use up to 500 rows at a time.');
-      items.push(...added);save();quote();
+      items.push(...added);measureIntent("plant_list_import");save();quote();
     }catch(err){$('#error').textContent=err.message}
   };
 }
@@ -224,6 +224,7 @@ function quote(){
     for(const input of all('.line input[name=name]')){
       if(!input.value.trim()){input.value='';input.reportValidity();return}
     }
+    measureIntent("quote_review");
     review();
   };
 }
@@ -248,3 +249,26 @@ function review(){
 }
 all('[data-quote]').forEach(b=>b.onclick=quote);
 all('[data-import]').forEach(b=>b.onclick=importList);
+
+// Anonymous conversion intent hooks. No analytics event collector is configured.
+// Never attach email drafts, URLs, search text, form data, custom plant names or IDs.
+function measureIntent(action, plant) {
+  const allowed=['phone_click','text_click','email_click','directions_click','plant_interest','quote_add','quote_review','quote_email_draft','quote_download','quote_print','plant_list_import'];
+  if(!allowed.includes(action))return;
+  const detail={action};
+  if(plant && catalog.some(p=>p[0]===plant))detail.plant=plant;
+  window.dispatchEvent(new CustomEvent('abel:conversion-intent',{detail}));
+}
+document.addEventListener('click',event=>{
+  const t=event.target.closest('a,button');
+  if(!t)return;
+  const link=t.getAttribute('href')||'';
+  if(t.id==='email')measureIntent('quote_email_draft');
+  else if(/^tel:/i.test(link))measureIntent('phone_click');
+  else if(/^sms:/i.test(link))measureIntent('text_click');
+  else if(/^mailto:/i.test(link))measureIntent('email_click');
+  else if(link.startsWith('https://www.google.com/maps/dir/'))measureIntent('directions_click');
+  else if(t.dataset.open)measureIntent('plant_interest',t.dataset.open);
+  else if(t.id==='download')measureIntent('quote_download');
+  else if(t.id==='print')measureIntent('quote_print');
+},true);
