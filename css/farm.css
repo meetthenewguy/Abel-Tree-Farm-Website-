@@ -233,3 +233,52 @@ details p{max-width:56ch}
  .kind{font-size:11px;bottom:7px;left:7px}
 }
 @media(max-width:700px){.ask{display:block}.hero p{text-wrap:balance}}
+
+/* Buyer information and accessible quote controls */
+footer .legal{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:15px;border-top:1px solid #ffffff50;padding-top:24px;margin-top:40px;font-size:15px}
+.legal div,.storage{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px}
+.legal a,.help a{display:inline-block;padding-block:6px}
+.legal>a{color:var(--paper);font-weight:650}
+.firm{float:right;font-size:14px;line-height:1.8}
+.guide{display:grid;grid-template-columns:minmax(245px,2fr) minmax(0,3fr);gap:8%;padding-block:clamp(42px,6vw,100px);max-width:1220px}
+.guide h1{font-size:clamp(39px,4.3vw,68px);overflow-wrap:anywhere;margin-top:14px}
+.guide h2{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.035em;margin:0}
+.guide section+section{border-top:1px solid var(--rule);margin-top:26px;padding-top:26px}
+.guide .intro{font-size:18px}
+.guide .draft{border-left:3px solid #956c33;padding:4px 14px;font-size:15px}
+.help{display:grid;background:#eceee2;padding:19px 22px;margin:24px 0;border-radius:8px;overflow-wrap:anywhere}
+.storage{margin:18px 0;font-size:15px;justify-content:space-between;border-block:1px solid var(--rule);padding:9px 0}
+.storage button{text-decoration:underline;padding:8px 0}
+#panelTitle:focus{outline:none}
+#panelTitle{padding-right:20px}
+#panel a,#panel p{overflow-wrap:anywhere}
+#panel input[type=file]{white-space:normal}
+#panel input,#panel select,#panel textarea,summary{scroll-margin:70px 0 24px}
+#panel .hint{font-size:15px}
+:focus-visible{outline:3px solid #a7681d;outline-offset:3px}
+footer a:focus-visible,#farm a:focus-visible{outline-color:#ffdc8c}
+@media(max-width:900px){
+ .firm{display:block;float:none}
+ .guide{grid-template-columns:minmax(0,1fr);gap:32px;max-width:680px}
+ .guide h1{font-size:clamp(36px,8vw,54px)}
+ .guide section+section{padding-top:20px;margin-top:20px}
+}
+@media(max-width:700px){
+ .storage{gap:4px}.legal div{gap:4px 18px}
+ .guide .intro{font-size:16px}.guide{padding:34px 0}
+ .line button{min-height:36px}
+}
+@media(forced-colors:active){button,a.btn,.art{border:1px solid ButtonText}.filters button[aria-pressed=true]{outline:2px solid Highlight}}
+@media(max-width:560px){
+ .line{grid-template-columns:minmax(0,1fr) minmax(78px,1fr)}
+ .line label:first-child{grid-column:1/-1}
+ .line label.spec{grid-column:1/-1}
+ .guide h1{font-size:clamp(33px,8.9vw,43px)}
+}
+#panel .actions button:not(.btn){padding:10px 14px;min-height:44px;border:1px solid #899988;border-radius:7px;font-size:15px}
+@media(max-width:580px){
+ #panel .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #panel .actions>*{width:100%;padding:8px 6px;min-height:44px;text-align:center}
+ #panel .actions>:first-child,#panel .actions>:last-child:nth-child(even){grid-column:1/-1}
+ .field img{width:100%}
+}

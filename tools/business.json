@@ -8,12 +8,17 @@
   "telephone": "+15617982087",
   "email": "abeltreefarm@aol.com",
   "image": "https://www.abeltreefarm.com/images/draft-gallery-actual-gate-watercolor-v2.png",
-  "address": {"@type":"PostalAddress","streetAddress":"2695 B Rd","addressLocality":"Loxahatchee","addressRegion":"FL","postalCode":"33470","addressCountry":"US"},
-  "geo": {"@type":"GeoCoordinates","latitude":26.716833,"longitude":-80.2914009},
-  "openingHoursSpecification": [
-    {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"07:30","closes":"16:00"},
-    {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"07:30","closes":"12:00"}
-  ],
-  "areaServed": ["Palm Beach County","Broward County","Martin County","St. Lucie County","South Florida"],
-  "sameAs": ["https://instagram.com/abeltreefarm","https://www.facebook.com/profile.php?id=100066695918594"]
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "2695 B Rd",
+    "addressLocality": "Loxahatchee",
+    "addressRegion": "FL",
+    "postalCode": "33470",
+    "addressCountry": "US"
+  },
+  "identifier": {
+    "@type": "PropertyValue",
+    "propertyID": "FDACS nursery firm number",
+    "value": "47223228"
+  }
 }

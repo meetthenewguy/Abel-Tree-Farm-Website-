@@ -10,16 +10,24 @@ icons={'list':'M8 5H4v16h16V5h-4 M9 3h6v4H9z M8 12h8 M8 16h6','right':'M4 12h16m
 def icon(n):return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icons[n]}"/></svg>'
 def options(sizes):
  return ''.join(f'<option>{s}</option>' for s in sizes.split('|'))+'<option>Other / advise</option>'
+guides=json.loads(Path('tools/guides.json').read_text())
+firm='47223228'
+captions=[
+ "Single-trunk seagrapes spaced in a sunny row","Rounded canopy of a young seagrape","Seagrape in a row beside a grass aisle",
+ "Standard buttonwood trees with clear trunks","Dense line of buttonwood shrubs beside a wet nursery aisle","Upright leafy buttonwood shrubs","Potted buttonwoods with exposed trunks beside a grass lane",
+ "Arching areca fronds over a container","Green Island ficus lining a shaded path","Low rounded ficus along a grass aisle","Dense round ficus canopy","Ficus clipped above a visible trunk","Green Island ficus beneath taller palms","Upright Green Island ficus in a container",
+ "Tall Indian laurels beside a grassy drive","Row of tall full Indian laurels in large containers","A tall Indian laurel with a dense column of foliage","Indian laurels branching close to the ground","Dense potted podocarpus casting shadows across the row"]
 def details(p):
  slug,name,latin,cats,sizes,desc,note,spec,photos=p
  gallery=[('row'+str(i),'Farm photo') for i in photos]+[(slug,'Illustration')]
  src,label=gallery[0]
- thumbs=''.join(f'<button type="button" data-photo="{base}media/{img}.webp" aria-label="{caption} {i+1}" aria-pressed="{str(i==0).lower()}"><img loading="lazy" src="{base}media/{img}.webp" alt=""></button>' for i,(img,caption) in enumerate(gallery)) if photos else ''
+ def alt(img): return captions[int(img[3:])-1] if img.startswith('row') else f'Watercolor of {name}'
+ thumbs=''.join(f'<button type="button" data-photo="{base}media/{img}.webp" aria-label="Show {e(alt(img))}" data-description="{e(alt(img))}" data-label="{caption} {i+1}" aria-pressed="{str(i==0).lower()}"><img loading="lazy" src="{base}media/{img}.webp" alt=""></button>' for i,(img,caption) in enumerate(gallery)) if photos else ''
  example=f'<aside><b>Example from <a href="https://www.plantant.com/nursery-availability/1008116/abel-tree-farm" target="_blank" rel="noopener">PlantANT</a></b><br>{spec}</aside>' if spec else ''
- return f'''<div class="detail"><div><figure><img class="focus" src="{base}media/{src}.webp" alt="{name}"><figcaption>{label} · Reference only</figcaption></figure><div class="thumbs">{thumbs}</div></div>
+ return f'''<div class="detail"><div><figure><img class="focus" src="{base}media/{src}.webp" alt="{e(alt(src))}"><figcaption>{label} · Reference only</figcaption></figure><div class="thumbs">{thumbs}</div></div>
  <div><small>{cats.replace(' ',' · ')}</small><h2>{name}</h2><i>{latin}</i><p>{desc} {note}</p>{example}
  <form class="add" data-id="{slug}"><label>Requested size<select name="size">{options(sizes)}</select></label><label>Quantity<input name="qty" type="number" value="1" min="1" max="99999" required></label><button class="btn">{icon('plus')} Add to quote</button></form>
- <p class="hint">Sizes are examples. The farm confirms current stock, pricing and timing.</p></div></div>'''
+ <p class="hint">Sizes are examples. Ask us to confirm stock and price. FDACS firm no. {firm}.</p></div></div>'''
 def card(p):
  slug,name,latin,cats,sizes,*_=p
  row={'seagrape':2,'green-buttonwood':5,'green-island-ficus':10,'ficus-nitida':16}.get(slug,p[-1][0] if p[-1] else None)
@@ -33,17 +41,18 @@ def shell(content,title,desc,path):
  <meta name="robots" content="noindex"><meta name="description" content="{e(desc)}"><meta name="theme-color" content="#163e31">
  <link rel="canonical" href="https://www.abeltreefarm.com/{path}"><meta property="og:title" content="{e(title)}"><meta property="og:image" content="{business['image']}">
  <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css">
- <script type="application/ld+json">{json.dumps(business)}</script></head><body>
+ <script type="application/ld+json">{json.dumps(business)}</script></head><body data-base="{base}">
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>
  <nav id="links"><a href="{home}#grow">What we grow</a><a href="{home}#farm">Our family</a><a href="{home}#how">How to buy</a><a href="{home}#contact">Contact</a></nav>
  <a class="phone" aria-label="Call Abel Tree Farm at (561) 798-2087" href="tel:+15617982087">{icon('phone')}<span>(561) 798-2087</span></a>
  <button class="btn quote" data-quote>{icon('list')}<span>Quote<span class="wide"> list</span></span><b class="count">0</b></button>
  <button class="menu" aria-controls="links" aria-expanded="false" aria-label="Menu">{icon('menu')}</button></div></header>
- <main id="main"><noscript>For current availability and quotes, call <a href="tel:+15617982087">(561) 798-2087</a>. Enable JavaScript to filter or build a list.</noscript>{content}</main>
- <footer id="contact"><div class="wrap"><div><h2>Visit the farm</h2><p>2695 B Rd, Loxahatchee, FL 33470</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=2695+B+Rd,+Loxahatchee,+FL+33470">Get directions ↗</a></div>
- <div><b>Call before visiting</b><p>Mon–Fri &nbsp; 7:30 am – 4 pm<br>Saturday &nbsp; 7:30 am – noon</p><a href="https://instagram.com/abeltreefarm">Instagram ↗</a> · <a href="https://www.facebook.com/profile.php?id=100066695918594">Facebook ↗</a></div>
- <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div></footer>
+ <main id="main" tabindex="-1"><noscript>For current availability and quotes, call <a href="tel:+15617982087">(561) 798-2087</a>. Enable JavaScript to filter or build a list.</noscript>{content}</main>
+ <footer id="contact"><div class="wrap"><div><h2>Visit the farm</h2><p>2695 B Rd, Loxahatchee, FL 33470</p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=2695+B+Rd,+Loxahatchee,+FL+33470">Get directions</a></div>
+ <div><b>Call to confirm hours</b><p>Mon–Fri &nbsp; 7:30 am – 4 pm<br>Saturday &nbsp; 7:30 am – noon</p><a href="https://instagram.com/abeltreefarm">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=100066695918594">Facebook</a></div>
+ <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div>
+ <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
  <script type="application/json" id="data">{json.dumps(plants)}</script><script defer src="{base}js/farm.js"></script></body></html>'''
 base=''
@@ -55,18 +64,18 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  </section>
  <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Common or botanical name"></label></div>
  <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">10 plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
- <p class="hint">Sizes shown are examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span></p>
+ <p class="hint">Sizes shown are examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span><span class="firm">FDACS firm no. {firm}</span></p>
  <div class="grid">{''.join(map(card,plants))}</div><p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
  <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
  <section id="farm"><div class="wrap story"><div class="field"><img id="row" loading="lazy" src="media/row16.webp" alt="A row of Indian Laurel at Abel Tree Farm">
  <div class="slides"><button aria-label="Previous farm photo">{icon('left')}</button><span aria-live="polite">Indian Laurel · 1 / 6</span><button aria-label="Next farm photo">{icon('right')}</button></div></div>
- <div><small>Our family</small><h2>Four generations<br><em>of growers.</em></h2><p>We’re the Abels. When you visit our farm on B Road, bring your planting plan. We’ll walk the rows together.</p><p>Take a green buttonwood, for example. For a walkway, we’d look for a clear trunk. For privacy, we’d look for branches all the way to the ground.</p><a class="btn" href="#contact">Plan a farm visit {icon('right')}</a></div></div></section>
+ <div><small>Our family</small><h2>Four generations<br><em>of growers.</em></h2><p>We’re the Abels. When you visit our farm on B Road, bring your planting plan. Call ahead and we’ll walk the rows together.</p><p>Take a green buttonwood, for example. For a walkway, we’d look for a clear trunk. For privacy, we’d look for branches all the way to the ground.</p><a class="btn" href="#contact">Plan a farm visit {icon('right')}</a></div></div></section>
  <section id="how"><div class="wrap buying"><div><small>Wholesale orders</small><h2>Buying from<br><em>our farm.</em></h2><p>On a bid deadline? Call us with your list.</p><a href="tel:+15617982087">{icon('phone')} (561) 798-2087</a></div><div>
  <details open><summary>How do I request a quote?</summary><p>Choose plants from the catalog or paste a spreadsheet. Include quantities, sizes, job location and your bid deadline. Review your list, then send the draft from your email app.</p><button data-quote>Build a quote list →</button></details>
  <details><summary>Can I see the plants before ordering?</summary><p>Yes. Ask us for current photos or call ahead to walk the rows. We’ll confirm which sizes and quantities are available before you make the trip.</p><a href="#contact">Hours and directions →</a></details>
  <details><summary>What if my plant isn’t listed?</summary><p>Add it to your quote as a custom plant. Tell us whether you need that exact variety or would consider a substitute. We’ll check and let you know.</p><button data-quote>Open quote list →</button></details>
  <details><summary>How do pickup and delivery work?</summary><p>Confirm your pickup time before sending a truck. For delivery inquiries, include the job address, access limits and target date so we can discuss options and cost.</p></details>
- <details><summary>Do you sell to homeowners?</summary><p>We’re a wholesale grower serving landscape professionals. We consider large residential and estate projects by request. Call before visiting to discuss your project.</p></details></div></div></section>
+ <details><summary>Do you sell to homeowners?</summary><p>We’re a wholesale grower serving landscape professionals. We consider large residential and estate projects by request. Call to confirm hours to discuss your project.</p></details></div></div></section>
  {''.join(f'<template id="{p[0]}">{details(p)}</template>' for p in plants)}'''
 Path('index.html').write_text(shell(home,'Abel Tree Farm | Wholesale Trees, Palms & Hedges in Loxahatchee',business['description'],''))
 base='../'
@@ -76,10 +85,24 @@ for p in plants:
  paths.append(path)
  inner='<section class="wrap specimen"><a href="../index.html#grow">← Plant catalog</a>'+details(p).replace('h2>','h1>')+'</section>'
  Path(path).write_text(shell(inner,p[1]+' | Wholesale in Loxahatchee · Abel Tree Farm',p[5]+' Request sizes and pricing from Abel Tree Farm.',path))
+base=''
+for slug,(title,intro,sections) in guides.items():
+ path=slug+'.html'
+ paths.append(path)
+ blocks=''.join(f'<section><h2>{e(h)}</h2><p>{e(t)}</p></section>' for h,t in sections)
+ draft='<p class="draft">Draft buyer guide · Your written order sets the agreed terms.</p>' if slug=='wholesale' else ''
+ body=f'''<div class="wrap guide"><div><small>Abel Tree Farm</small><h1>{e(title)}</h1><p class="intro">{e(intro)}</p>{draft}
+ <div class="help"><b>Talk to the farm</b><a href="tel:+15617982087">(561) 798-2087</a><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></div><a href="index.html#grow">← Back to plants</a></div>
+ <div>{blocks}<p class="hint">Preview · December 16, 2026</p></div></div>'''
+ Path(path).write_text(shell(body,title+' | Abel Tree Farm',intro,path))
 Path('sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>https://www.abeltreefarm.com/'+x+'</loc></url>' for x in paths)+'</urlset>')
 
 with open('plant-list.csv','w',newline='',encoding='utf-8-sig') as out:
- writer=csv.writer(out)
+ writer=csv.writer(out,lineterminator='\n')
  writer.writerow(['Plant','Quantity','Size','Specifications'])
  for plant in plants:
   writer.writerow([plant[1],'',plant[4].split('|')[0],''])
+
+base='/'
+missing='''<section class="wrap guide"><div><small>Page not found · 404</small><h1>This row is empty.</h1><p>We couldn’t find that page. Browse the catalog or call us for help finding a plant.</p><a class="btn" href="/index.html#grow">Browse plants</a></div><div class="field"><img src="/media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate"></div></section>'''
+Path('404.html').write_text(shell(missing,'Page not found | Abel Tree Farm','Browse the plant catalog or contact the farm.','404.html'))

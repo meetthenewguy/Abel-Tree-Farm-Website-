@@ -8,7 +8,7 @@ Serve the repository root as a static site. No runtime packages or third-party J
 
 ## Buyer workflow
 
-A plant link opens a quick view with a link to its own static page. The quote list stores only plant rows in local storage. Project details remain in page memory. CSV or TSV imports accept one line per item in plant, quantity, size, optional specification order. Quoted CSV fields may contain commas. The downloadable template skips unchanged blank-quantity rows. Buyers can edit an unlisted item, print, download text or prepare a mail draft. Long lists need manual attachment. No submissions, live inventory, pricing, AI extraction or tracking are configured.
+A plant link opens a quick view with a link to its own static page. The quote list stores plant rows in tab-scoped session storage. Project details remain in page memory. Clear saved list also removes the legacy V2 local copy. CSV or TSV imports accept one line per item in plant, quantity, size, optional specification order. Quoted CSV fields may contain commas. The downloadable template skips unchanged blank-quantity rows. Buyers can edit an unlisted item, print, download text or prepare a mail draft. Long lists need manual attachment. No submissions, live inventory, pricing, AI extraction or tracking are configured.
 
 ## Review before launch
 
@@ -26,3 +26,7 @@ Confirm stock feed ownership, permitted photography, varieties, measurements, ph
 The gate illustration introduces the farm. Compact list view uses reference photographs when available. The six-photo family section and ordering questions lead into directions. Verify acreage and generation count with the family before public release. No founding year or unverified customer promises are included.
 
 Design comparisons included [Moon Valley wholesale](https://www.moonvalleynurseries.com/wholesale), [J. Frank Schmidt](https://jfschmidt.com/about/), [Prides Corner](https://www.pridescorner.com/), [Bailey](https://www.baileynurseries.com/), [Bold Spring](https://www.boldspring.com/), [Angelica](https://angelicanurseries.com/), [Greenleaf](https://www.greenleafnursery.com/), [Iseli](https://www.iselinursery.com/), [Cherrylake](https://cherrylake.com/), [Dave Wilson](https://www.davewilson.com/), [Brandywine](https://www.brandywinetrees.com/) and [Johnson's](https://www.johnsonsnursery.com/).
+
+## V2.3 private review
+
+Read [the release checklist](docs/launch-review.md) before considering a public release. The shared footer links to privacy, accessibility and draft wholesale pages generated from tools/guides.json. The only registration identifier shown is the FDACS firm number. Maintain tools/build.py and the printed request in js/farm.js together. No website order, automatic email delivery, analytics collection or payment integration is enabled.

@@ -4,15 +4,22 @@ const all = (s,root=document) => [...root.querySelectorAll(s)];
 const catalog = JSON.parse($('#data').textContent);
 const menu = $('.menu'), nav = $('nav'), dialog = $('dialog'), panel = $('#panel');
 const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const key = 'abel.quote.v2';
-let items = [], project = {}, scene = 0;
+const key = 'abel.quote.v23', oldKey='abel.quote.v2';
+const base=document.body.dataset.base;
+let items=[], project={}, scene=0, storageOK=true, legacy=false;
 try {
-  const stored = JSON.parse(localStorage.getItem(key));
-  if (Array.isArray(stored)) items = stored;
-} catch {}
+  const stored=JSON.parse(sessionStorage.getItem(key));
+  if(Array.isArray(stored))items=stored;
+} catch {storageOK=false}
+try {legacy=!!localStorage.getItem(oldKey)} catch {}
 function save(){
-  $('.count').textContent = items.length;
-  try { localStorage.setItem(key,JSON.stringify(items)); } catch {}
+  $('.count').textContent=items.length;
+  try {
+    if(items.length)sessionStorage.setItem(key,JSON.stringify(items));
+    else sessionStorage.removeItem(key);
+    storageOK=true;
+  } catch {storageOK=false}
+  if($('#storageWarning'))$('#storageWarning').hidden=storageOK;
 }
 save();
 function toggleMenu(open){
@@ -32,9 +39,15 @@ document.addEventListener('keydown',e=>{
 });
 function show(html){
   panel.innerHTML=html;
+  const heading=$('h2',panel);
+  if(heading) {
+    heading.tabIndex=-1;
+    heading.id='panelTitle';
+    dialog.setAttribute('aria-labelledby',heading.id);
+  }
   if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
-  $('.close').focus({preventScroll:true});
+  (heading||$('.close')).focus({preventScroll:true});
 }
 $('.close').onclick=()=>dialog.close();
 dialog.onclick=e=>{
@@ -81,7 +94,7 @@ if($('#grow')){
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     const id=b.dataset.open;
-    show($('#'+id).innerHTML+'<a class="permalink" href="inventory/'+id+'.html">Open plant page ↗</a>');
+    show($('#'+id).innerHTML+'<a class="permalink" href="inventory/'+id+'.html">Open plant page</a>');
   });
   if(['#availability','#inventoryGrid'].includes(location.hash))$('#grow').scrollIntoView();
   if(['#visit','#area'].includes(location.hash))$('#contact').scrollIntoView();
@@ -92,7 +105,8 @@ document.addEventListener('click',e=>{
   if(!t)return;
   const detail=t.closest('.detail');
   $('.focus',detail).src=t.dataset.photo;
-  $('figcaption',detail).textContent=t.getAttribute('aria-label')+' · Reference only';
+  $('.focus',detail).alt=t.dataset.description;
+  $('figcaption',detail).textContent=t.dataset.label+' · Reference only';
   all('[data-photo]',detail).forEach(b=>b.setAttribute('aria-pressed',String(t===b)));
 });
 document.addEventListener('submit',e=>{
@@ -111,7 +125,7 @@ function importList(){
   <label>CSV or tab-separated file<input type="file" id="file" accept=".txt,.csv,.tsv"></label>
   <p><label>Plant, quantity, size, specifications<textarea id="paste" rows="6" placeholder="Areca Palm, 12, 25G&#10;Podocarpus, 30, 15G"></textarea></label></p>
   <p role="alert" id="error"></p><div class="actions"><button class="btn" id="parse">Review list →</button><button class="btn light" id="example">Try sample</button><button id="back">Back to quote</button></div>
-  <p class="hint">Processing stays on this device. Rows are added to your existing list. Unfilled template rows are skipped. No files are sent.</p>`);
+  <p class="hint">Your browser reads the file locally. Review list adds rows to this tab and skips empty template entries. Keep private client details out of plant rows. Nothing is sent.</p>`);
   $('#back').onclick=quote;
   $('#example').onclick=()=>{$('#paste').value='Areca Palm, 12, 25G\nPodocarpus, 30, 15G\nRoyal Palm, 4, 12 ft clear trunk'};
   $('#file').onchange=async e=>{
@@ -122,20 +136,23 @@ function importList(){
   };
   $('#parse').onclick=()=>{
     try{
-      const raw=$('#paste').value.trim();
+      const raw=$('#paste').value.replace(/^\uFEFF/,'');
       if(!raw) throw Error('Paste a list or try the sample.');
       const rows=raw.split(/\r?\n/).filter(s=>s.trim());
       if(rows.length>501) throw Error('Split your list into batches of 500 plants.');
       const added=[];
       rows.forEach((s,i)=>{
         const cells=columns(s);
+        while(cells.length>4 && cells.at(-1)==='')cells.pop();
+        if(cells.length>4)throw Error('Row '+(i+1)+' has extra data. Keep only plant, quantity, size and optional specifications.');
         const [name,qty,size='',spec='']=cells;
         if(!i&&/^(plant|name|plant name|species)$/i.test(name)&&/^(quantity|qty|count)$/i.test(qty))return;
         if(!qty && !spec && catalog.some(p=>p[1]===name && p[4].split('|')[0]===size) && /^Plant,Quantity,Size,Specifications/i.test(rows[0]))return;
-        if(cells.length>4||!name||!/^\d{1,5}$/.test(qty)||Number(qty)<1)throw Error('Check row '+(i+1)+'. Use plant, quantity (1–99999), size, optional specifications.');
+        if(!name||!/^\d{1,5}$/.test(qty)||Number(qty)<1)throw Error('Check row '+(i+1)+'. Use plant, quantity (1–99999), size, optional specifications.');
         if(name||qty||size)added.push({name,size,spec,qty:Number(qty)});
       });
       if(!added.length)throw Error('Add at least one plant below the header.');
+      if(added.length>500)throw Error('Use up to 500 rows at a time.');
       items.push(...added);save();quote();
     }catch(err){$('#error').textContent=err.message}
   };
@@ -164,15 +181,34 @@ function quote(){
   show(`<small>Abel Tree Farm</small><h2>Quote list</h2>
   <p>${items.length?'Check quantities and sizes. The farm confirms availability and pricing.':'Add plants from the catalog or import a planting schedule.'}</p>
   <div class="actions"><button class="btn light" id="more">Explore plants</button><button class="btn light" id="import">Import plant list</button><button id="custom">+ Custom plant</button></div>
-  <form id="builder">${items.map((r,i)=>`<div class="line" data-index="${i}">
+  <div class="storage"><span>Plant rows stay in this tab when storage is available.</span>
+  <button type="button" id="clear">Clear saved list</button></div>
+  <p role="status" class="hint" id="storageWarning" ${storageOK?'hidden':''}>Browser storage is unavailable. Download your list before leaving this page.</p>
+  ${legacy?'<p class="hint">A previous version saved a list on this browser. Clear saved list also removes that earlier copy.</p>':''}
+  <form id="builder" autocomplete="off">${items.map((r,i)=>`<div class="line" data-index="${i}">
   <label>Plant<input required name="name" value="${escapeHTML(r.name)}"></label>
   <label>Size<input name="size" value="${escapeHTML(r.size)}" placeholder="Advise"></label>
   <label>Qty<input name="qty" required type="number" min="1" max="99999" value="${escapeHTML(r.qty)}"></label>
   <label class="spec">Specifications (optional)<input name="spec" placeholder="Height, clear trunk, caliper, grade" value="${escapeHTML(r.spec||'')}"></label><button type="button" aria-label="Remove row ${i+1}">Remove</button><span class="flag">${flag(r)}</span></div>`).join('')}
-  ${items.length?`<h3>Project details</h3><p class="hint">Optional. Plant rows are saved on this browser when storage is available. Contact details stay in this tab.</p>
+  ${items.length?`<h3>Project details</h3><p class="hint">Optional. Enter only what we need to respond. Project details stay in page memory until cleared, shared or the page is reloaded. Reviewing creates no order or marketing signup. <a href="${base}privacy.html" target="_blank" rel="noopener">Privacy &amp; storage (new tab)</a></p>
   <div class="fields">${Object.entries(fields).map(([k,label])=>`<label class="${k==='notes'?'full':''}">${label}<input name="${k}" value="${escapeHTML(project[k]||'')}"></label>`).join('')}</div>
   <button class="btn">Review request →</button>`:''}</form>`);
-  $('#more').onclick=()=>{dialog.close();if($('#grow'))$('#grow').scrollIntoView();else location.href='../index.html#grow'};
+  $('#clear').onclick=()=>{
+    show(`<small>Abel Tree Farm</small><h2>Clear saved list?</h2>
+      <p>This clears the plants and project details in this tab and any earlier V2 list saved on this browser. Other tabs, emails and downloads are unaffected.</p>
+      <div class="actions"><button id="keep" class="btn light">Keep list</button><button class="btn" id="confirmClear">Clear list and details</button></div>`);
+    $('#keep').onclick=quote;
+    $('#confirmClear').onclick=()=>{
+      items=[];project={};save();
+      let oldOK=true;
+      try {localStorage.removeItem(oldKey);legacy=false} catch {oldOK=false}
+      quote();
+      const status=$('#storageWarning');
+      status.hidden=false;
+      status.textContent=storageOK&&oldOK?'List and project details cleared.':'Page details cleared. Browser storage could not be verified. Clear site data on this device.';
+    };
+  };
+  $('#more').onclick=()=>{dialog.close();if($('#grow'))$('#grow').scrollIntoView();else location.href=base+'index.html#grow'};
   $('#import').onclick=importList;
   $('#custom').onclick=()=>{items.push({name:'',qty:1,size:''});save();quote();all('.line input[name=name]').at(-1).focus()};
   all('.line').forEach((line,i)=>{
@@ -192,13 +228,18 @@ function quote(){
   };
 }
 function review(){
-  const message=['Abel Tree Farm | Availability request','',...items.map(r=>r.qty+' × '+r.name+' — '+(r.size||'Please advise')+(r.spec?' · '+r.spec:'')),'',
+  const message=['Abel Tree Farm | Availability request','FDACS nursery firm no. 47223228','',...items.map(r=>r.qty+' × '+r.name+' — '+(r.size||'Please advise')+(r.spec?' · '+r.spec:'')),'',
     ...Object.keys(fields).filter(k=>project[k]).map(k=>fields[k]+': '+project[k]),'','Please confirm sizes, quantities, pricing, order minimums and earliest pickup or delivery.'].join('\n');
-  show(`<small>Review before sending</small><h2>Availability request</h2><p class="hint">Nothing has been sent. Send the draft from your email app or share the downloaded list with abeltreefarm@aol.com.</p>
-  <pre>${escapeHTML(message)}</pre><div class="actions"><a class="btn" id="email">Open email draft ↗</a><button class="btn light" id="download">Download list</button><button id="print">Print</button><button id="edit">Edit list</button></div><p class="hint" id="long"></p><p>Need an answer quickly? <a href="tel:+15617982087">Call (561) 798-2087</a> or <a href="sms:+15617982087">text the farm</a>.</p>`);
+  show(`<small>Review before sending</small><h2>Availability request</h2><p class="hint">Nothing has been sent or reserved. Open email draft shares these details with your email app, which may save a draft. Sending it shares your email address and request with abeltreefarm@aol.com. <a target="_blank" rel="noopener" href="${base}wholesale.html">Before you order (new tab)</a></p>
+  <pre>${escapeHTML(message)}</pre><div class="actions"><a class="btn" id="email">Open email draft</a><button class="btn light" id="download">Download list</button><button id="print">Print</button><button id="edit">Edit list</button></div><p class="hint" id="long"></p><p>Need an answer quickly? <a href="tel:+15617982087">Call (561) 798-2087</a> or <a href="sms:+15617982087">text the farm</a>.</p>`);
   const url='mailto:abeltreefarm@aol.com?subject=Wholesale%20availability%20request&body='+encodeURIComponent(message);
   $('#email').href=url.length<1900?url:'mailto:abeltreefarm@aol.com?subject=Wholesale%20availability%20request';
-  if(url.length>=1900)$('#long').textContent='This list is long. Download it and attach the file to the blank email draft.';
+  if(url.length>=1900){
+    $('#email').textContent='Open blank email';
+    $('#long').textContent='This list is long. Download it and attach the file to the blank email draft.';
+    $('#panel .hint').firstChild.textContent='Nothing has been sent or reserved. Download your list first. Opening a blank draft does not attach your file. Sending shares your email address with the farm. ';
+    $('#panel .actions').before($('#long'));
+  }
   $('#edit').onclick=quote;$('#print').onclick=()=>window.print();
   $('#download').onclick=()=>{
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([message],{type:'text/plain'}));
