@@ -2,7 +2,7 @@
   [
     "areca-palm",
     "Areca Palm",
-    "Dypsis lutescens",
+    "Chrysalidocarpus lutescens (syn. Dypsis lutescens)",
     "Palms Screening",
     "15G|25G|Field-grown",
     "Clumping fronds form a soft screen around pools and along property lines.",
@@ -37,7 +37,7 @@
   [
     "alexander-palm",
     "Alexander Palm",
-    "Ptychosperma elegans / Archontophoenix alexandrae",
+    "Ptychosperma elegans / Archontophoenix alexandrae · confirm species",
     "Palms",
     "Single|Double",
     "Feather palms offered in single and double trunk forms.",
@@ -81,7 +81,7 @@
   [
     "lineare-palm",
     "Lineare Palm",
-    "Ptychosperma lineare",
+    "Ptychosperma lineare · confirm identity",
     "Palms",
     "Field-grown",
     "A palm offering from the farm’s availability sheet.",
@@ -107,7 +107,7 @@
   [
     "calophyllum",
     "Calophyllum",
-    "Calophyllum spp.",
+    "Calophyllum spp. · species or hybrid to confirm",
     "Trees Shade Screening",
     "25G|45G|65G|Field-grown|Container-grown",
     "Evergreen ornamental trees with glossy foliage for shade, screening and landscape structure.",
@@ -134,7 +134,7 @@
   [
     "black-olive-shady-lady",
     "Shady Lady Black Olive",
-    "Bucida buceras ‘Shady Lady’",
+    "Terminalia buceras ‘Shady Lady’ (syn. Bucida buceras)",
     "Trees Shade",
     "Field-grown|45G",
     "A layered canopy for filtered shade over lawns and along drives.",
@@ -145,7 +145,7 @@
   [
     "ficus-nitida",
     "Indian Laurel",
-    "Ficus microcarpa",
+    "Ficus microcarpa · confirm identity",
     "Trees Shade Screening",
     "Field-grown|25G|45G|100G",
     "Also called Ficus nitida or Indian Laurel. Dense foliage for broad screens and larger sites.",
@@ -161,7 +161,7 @@
   [
     "mimusops",
     "Mimusops",
-    "Botanical identity to confirm",
+    "Mimusops spp. · species or hybrid to confirm",
     "Trees Screening",
     "15G|25G",
     "Container-grown bush forms.",
@@ -172,7 +172,7 @@
   [
     "garcinia",
     "Garcinia",
-    "Garcinia spp.",
+    "Garcinia spp. · species or hybrid to confirm",
     "Trees",
     "6–12 ft",
     "Garcinia is included in the farm’s plant offering.",
@@ -183,7 +183,7 @@
   [
     "noronhia",
     "Noronhia",
-    "Noronhia spp.",
+    "Noronhia emarginata · confirm identity",
     "Trees Screening",
     "45G|Field-grown",
     "Bush forms for screening and landscape structure.",
@@ -194,7 +194,7 @@
   [
     "ligustrum",
     "Ligustrum",
-    "Ligustrum spp.",
+    "Ligustrum japonicum · confirm identity",
     "Trees Hedges Screening",
     "25G|45G|Field-grown",
     "Container and field-grown forms.",
@@ -205,7 +205,7 @@
   [
     "podocarpus",
     "Podocarpus",
-    "Podocarpus",
+    "Podocarpus macrophyllus · confirm identity",
     "Hedges Screening",
     "15G|25G|45G|Field-grown",
     "Fine evergreen foliage for clipped hedges and narrow property lines.",
@@ -236,7 +236,7 @@
   [
     "schefflera-gold-capella",
     "Gold Capella Schefflera",
-    "Schefflera arboricola ‘Gold Capella’",
+    "Heptapleurum arboricola ‘Gold Capella’ (syn. Schefflera arboricola)",
     "Hedges",
     "15G",
     "Variegated leaves add color to foundations and mixed borders.",
@@ -247,7 +247,7 @@
   [
     "schefflera-green",
     "Green Schefflera",
-    "Schefflera arboricola ‘Green’",
+    "Heptapleurum arboricola (syn. Schefflera arboricola)",
     "Hedges",
     "7G|25G",
     "Also called green arboricola. Compact green foliage for clipped borders and foundation planting.",
@@ -258,7 +258,7 @@
   [
     "clusia",
     "Small Leaf Clusia",
-    "Clusia spp.",
+    "Clusia spp. · species or hybrid to confirm",
     "Hedges Screening",
     "7G|15G|25G",
     "Small-leaf Clusia for dense evergreen screening.",

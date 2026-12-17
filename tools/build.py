@@ -89,7 +89,7 @@ def shell(content,title,desc,path):
  return f'''<!doctype html><html lang="en"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)}</title>
  {metadata(title,desc,path)}<meta name="theme-color" content="#163e31">
- <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v=2.8">
+ <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v=2.9">
  </head><body data-base="{base}">
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>
@@ -103,7 +103,7 @@ def shell(content,title,desc,path):
  <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div>
  <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
- <script type="application/json" id="data">{json.dumps(plants)}</script><script type="application/json" id="farm-sizes">{json.dumps(farm_sizes)}</script>{'<script defer src="js/sourcing.js?v=2.8"></script>' if not path else ''}<script defer src="{base}js/farm.js?v=2.8"></script>{analytics_script()}</body></html>'''
+ <script type="application/json" id="data">{json.dumps(plants)}</script><script type="application/json" id="farm-sizes">{json.dumps(farm_sizes)}</script>{'<script defer src="js/sourcing.js?v=2.9"></script>' if not path else ''}<script defer src="{base}js/farm.js?v=2.9"></script>{analytics_script()}</body></html>'''
 def inquiry_card(p):
  slug,name,latin,cats=p
  return f'<li data-inquiry-row="{e(slug)}" data-cats="{e(cats)}" data-search="{e(name+" "+latin+" "+cats)}"><div><b>{e(name)}</b>{f'<i>{e(latin)}</i>' if latin else ''}</div><button type="button" data-inquiry="{e(name)}" aria-label="Request {e(name)}">{icon("plus")} Request</button></li>'
@@ -120,7 +120,7 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  <p class="hint">Browse farm-listed sizes and previous examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span><span class="firm">FDACS firm no. {firm}</span></p>
  <p class="hint">{photo_contact}</p>
  <div class="grid">{''.join(map(card,plants))}</div>
- <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Need something we don’t grow? We can source and deliver additional plants for your project. Sizes, availability and lead times are confirmed with your quote.</p></div>
+ <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Need something we don’t grow? We can source and deliver additional plants for your project. Browse a focused selection of foliage and a wide range of palms, trees and landscape plants. Botanical names marked for confirmation, sizes, availability and lead times are confirmed with your quote.</p></div>
  <div class="inquiry-controls" hidden><label class="search">{icon('search')}<input type="search" id="inquiry-search" aria-label="Search additional plants" placeholder="Search sourced plants"></label><select id="inquiry-type" aria-label="Additional plant category"><option value="">All categories</option><option>Palms</option><option>Trees</option><option>Hedges</option><option>Foliage</option><option>Flowers</option><option>Groundcovers</option></select><span id="inquiry-count" role="status"></span></div>
  <ul id="inquiry-results">{''.join(map(inquiry_card,inquiries[:24]))}</ul><p id="inquiry-empty" hidden>No matching sourced plants. Try another search or request an unlisted plant.</p><button id="inquiry-more" type="button" hidden>Show more plants {icon('right')}</button></section>
  <p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
