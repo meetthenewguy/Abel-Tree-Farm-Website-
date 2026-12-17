@@ -29,19 +29,21 @@ with sync_playwright() as pw:
   assert 'Butyagrus' in p.locator('.quote-botanical').first.inner_text()
   p.keyboard.press('Escape')
   search=p.locator('input[aria-label="Search plants"]')
-  for term in ('Mimusops','Spanish Cherry','Mimusops elengi'):
+  for term in ('Mimusops','Spanish Cherry','Mimusops elengi','Manilkara roxburghiana'):
    search.fill(term)
-   assert p.locator('.grid article:visible h3').all_inner_texts()==['Spanish Cherry']
+   assert p.locator('.grid article:visible h3').all_inner_texts()==['Mimusops']
   p.locator('#mode').click()
   card=p.locator('.grid article:visible')
   assert card.locator('h3').evaluate('e=>e.getBoundingClientRect().bottom<=e.nextElementSibling.getBoundingClientRect().top+1')
   card.locator('a').click()
-  assert p.locator('#panel h2').inner_text()=='Spanish Cherry'
-  assert 'Mimusops elengi' in p.locator('#panel .detail i').inner_text()
-  assert not p.locator('#panel .focus').count()
+  assert p.locator('#panel h2').inner_text()=='Mimusops'
+  assert 'Botanical identity to confirm' in p.locator('#panel .detail i').inner_text()
+  assert p.locator('#panel .focus').get_attribute('src')=='media/mimusops-reference.webp'
+  assert 'Manilkara roxburghiana' in p.locator('#panel figcaption').inner_text()
+  p.locator('#panel .focus').evaluate('img=>img.decode()')
   p.locator('#panel .add button').click()
-  assert p.locator('.line input[name=name]').last.input_value()=='Spanish Cherry'
-  assert 'Mimusops elengi' in p.locator('.quote-botanical').last.inner_text()
+  assert p.locator('.line input[name=name]').last.input_value()=='Mimusops'
+  assert 'Botanical identity to confirm' in p.locator('.quote-botanical').last.inner_text()
   p.keyboard.press('Escape')
   search.fill('')
   p.locator('#mode').click()

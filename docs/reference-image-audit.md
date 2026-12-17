@@ -14,7 +14,7 @@ The catalog uses original AI-generated nursery-style illustrations of representa
 | Lineare | [Viriar palm encyclopedia](https://www.viriar.com/blogs/palms-tree-encyklopedia/ptychosperma-lineare): Ptychosperma lineare. |
 | Calophyllum, Garcinia | [TreeWorld Wholesale](https://treeworldwholesale.com/trees-that-deserve-the-spotlight-in-landscape-project/): representative Calophyllum brasiliense and Garcinia spicata; confirm species. |
 | Noronhia | [Useful Tropical Plants](https://tropical.theferns.info/image.php?id=Noronhia+emarginata): Noronhia emarginata, confirm species. |
-| Spanish Cherry | Reference withdrawn December 17, 2026. The former illustration depicted [Manilkara roxburghiana](https://assessment.ifas.ufl.edu/assessments/manilkara-roxburghiana/). [Spanish Cherry](https://selectree.calpoly.edu/tree-detail/1870) refers to Mimusops elengi. The farm sheet lists Mimusops without a species. Confirm the species and obtain an identified farm photo before restoring imagery. |
+| Mimusops | Restored the [original listing and illustration](https://github.com/meetthenewguy/Abel-Tree-Farm-Website-/blob/d611210d38b871d28d3266ac0b8e0f5d72aa4c34/inventory/mimusops.html) on December 17, 2026. The reference depicts [Manilkara roxburghiana](https://assessment.ifas.ufl.edu/assessments/manilkara-roxburghiana/). The farm lists Mimusops without a confirmed species. Keep [Spanish Cherry](https://selectree.calpoly.edu/tree-detail/1870) searchable. |
 | Ligustrum | [Cherrylake](https://cherrylake.com/ligustrum/): Ligustrum japonicum, confirm species. |
 | Small leaf Clusia | Smarty Plants Nursery: Clusia guttifera, confirm species. |
 | Shady Lady | Agri-Land nursery gallery: layered Shady Lady black olive canopy. |

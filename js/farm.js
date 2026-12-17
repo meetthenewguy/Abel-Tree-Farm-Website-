@@ -78,11 +78,16 @@ const aliases = {
   'coconut-palm':['Coconut','Coco Palm'], 'calophyllum':['Calophyllum tree','Beauty Leaf','Beautyleaf'],
   'schefflera-green':['Green Schefflera','Green Arboricola','Arboricola','Green Dwarf Umbrella Tree'],
   'schefflera-gold-capella':['Gold Capella Schefflera','Gold Capella Arboricola','Gold Capella Dwarf Umbrella Tree'],
-  'mimusops':['Mimusop','Spanish Cherry Tree'], 'ligustrum':['Japanese Privet','Wax Leaf Privet'],
+  'mimusops':['Mimusop','Spanish Cherry','Spanish Cherry Tree'], 'ligustrum':['Japanese Privet','Wax Leaf Privet'],
   'garcinia':['Ornamental Garcinia','Gamboge'], 'clusia':['Clusia','Small Leaf Clusia'],
   'lineare-palm':['Lineare'], 'alexander-palm':['Alexandra Palm']
 };
-function names(p){return [p[1],p[2],p[2].split(' · ')[0].split(' (syn.')[0],p[0],...(aliases[p[0]]||[])]}
+function names(p){
+  const latin=p[2]==='Botanical identity to confirm'?[]:[p[2],p[2].split(' · ')[0].split(' (syn.')[0]];
+  return [p[1],...latin,p[0],...(aliases[p[0]]||[])];
+}
+// Keep the previous listing and illustration searchable without asserting a species in quotes.
+const searchOnly={'mimusops':['Mimusops elengi','Manilkara roxburghiana']};
 const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
 // A shared common name can cover multiple species. Only infer unique matches.
 const sourcedNames=new Map();
@@ -147,7 +152,7 @@ if($('#grow')){
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
     let count=0;
     all('.grid article').forEach(card=>{
-      const p=catalog.find(p=>p[0]===card.dataset.id), haystack=normalize([...names(p),p[3],p[4],p[5],...(farmSizes[p[0]]||[])].join(' '));
+      const p=catalog.find(p=>p[0]===card.dataset.id), haystack=normalize([...names(p),...(searchOnly[p[0]]||[]),p[3],p[4],p[5],...(farmSizes[p[0]]||[])].join(' '));
       const categories=p[3].split(' ');
       card.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
         (use.value!==''&&!categories.includes(use.value))||!haystack.includes(normalize(search.value));
