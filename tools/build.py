@@ -6,6 +6,7 @@ import re
 from html import escape as e
 import json
 plants=json.loads(Path('tools/catalog.json').read_text())
+photo_contact='<span class="photo-contact">For current inventory photos, <a href="sms:+15617982087">text</a> or <a href="mailto:abeltreefarm@aol.com">email</a>.</span>'
 reference_images=json.loads(Path('tools/reference-images.json').read_text())
 def reference_file(slug):
  return reference_images.get(slug,{}).get('file',slug)
@@ -64,23 +65,23 @@ def details(p):
  slug,name,latin,cats,sizes,desc,note,spec,photos=p
  ref=reference_images.get(slug)
  illustration=reference_file(slug)
- gallery=[('row'+str(i),'Farm photo') for i in photos]+([(illustration,'AI-generated reference' if ref else 'Illustration')] if Path('media/'+illustration+'.webp').exists() else [])
+ gallery=[('row'+str(i),'Farm photo') for i in photos]+([(illustration,'Reference image' if ref else 'Illustration')] if Path('media/'+illustration+'.webp').exists() else [])
  src,label=gallery[0] if gallery else (None,None)
- def alt(img): return captions[int(img[3:])-1] if img.startswith('row') else f'AI-generated reference of {ref["taxon"]}' if ref else f'Watercolor of {name}'
+ def alt(img): return captions[int(img[3:])-1] if img.startswith('row') else f'Reference image of {ref["taxon"]}' if ref else f'Watercolor of {name}'
  thumbs=''.join(f'<button type="button" data-photo="{base}media/{img}.webp" aria-label="Show {e(alt(img))}" data-description="{e(alt(img))}" data-label="{caption} {i+1}" aria-pressed="{str(i==0).lower()}"><img loading="lazy" src="{base}media/{img}.webp" alt=""></button>' for i,(img,caption) in enumerate(gallery)) if photos and len(gallery)>1 else ''
- caption=(f'AI-generated reference of {e(ref["taxon"])} · not a photo of Abel’s stock.' if ref and not photos else f'{label} · Reference only')
+ caption=(f'Reference image of {e(ref["taxon"])}' if ref and not photos else f'{label} · Reference only')
  visual=(f'<figure><img class="focus" src="{base}media/{src}.webp" alt="{e(alt(src))}"><figcaption>{caption}</figcaption></figure><div class="thumbs">{thumbs}</div>' if gallery else '')
  direct=('<aside class="farm-specs"><b>Farm-provided size and form list</b><ul>'+''.join(f'<li>{e(line)}</li>' for line in farm_sizes.get(slug,[]))+'</ul><small>Farm list supplied December 17, 2026. Confirm current availability; sizes are not a stock guarantee. OA = overall height; GW = gray wood.</small></aside>') if slug in farm_sizes else ''
  example=('<aside><b>Previously listed specifications · <a href="https://www.plantant.com/nursery-availability/1008116/abel-tree-farm" target="_blank" rel="noopener">PlantANT</a></b><ul>'+''.join(f'<li>{e(line)}</li>' for line in spec.split('|'))+'</ul><small>Reference only. Confirm current dimensions, quantities and price with the farm.</small></aside>') if spec else '' 
  return f'''<div class="detail{" no-gallery" if not gallery else ""}">{f"<div>{visual}</div>" if visual else ""}
- <div><small>{cats.replace(' ',' · ')}</small><h2>{name}</h2><i>{latin}</i><p>{desc} {note}</p>{direct}{example}{'<p class="hint">Ask the farm for current photos.</p>' if not gallery else ""}
+ <div><small>{cats.replace(' ',' · ')}</small><h2>{name}</h2><i>{latin}</i><p>{desc} {note}</p>{direct}{example}<p class="hint">{photo_contact}</p>
  <form class="add" data-id="{slug}"><label>Requested size<select name="size">{options(sizes,slug)}</select></label><label>Quantity<input name="qty" type="number" value="1" min="1" max="99999" required></label><button class="btn">{icon('plus')} Add to quote</button></form>
  <p class="hint">Sizes are examples. Ask us to confirm stock and price. FDACS firm no. {firm}.</p></div></div>'''
 def card(p):
  slug,name,latin,cats,sizes,*_=p
  row={'seagrape':2,'green-buttonwood':5,'green-island-ficus':10,'ficus-nitida':16}.get(slug,p[-1][0] if p[-1] else None)
  image=f'row{row}' if row else reference_file(slug)
- photo='Farm photo' if row else 'AI-generated reference' if slug in reference_images else 'Illustration'
+ photo='Farm photo' if row else 'Reference image' if slug in reference_images else 'Illustration'
  art=(f'<div class="art"><img src="media/{image}.webp" loading="lazy" width="520" height="400" alt=""><span class="kind">{photo}</span></div>' if Path('media/'+image+'.webp').exists() else '<div class="art text-art"><strong>'+e(cats.split()[0])+'</strong><span>'+e(' · '.join(farm_sizes.get(slug,[])[:2]))+'</span><small>Farm photo on request</small></div>')
  return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}">{art}<div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
 def shell(content,title,desc,path):
@@ -116,7 +117,7 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  <section class="wrap catalog" id="grow"><div class="title"><h2>What we grow</h2><label class="search">{icon('search')}<input type="search" aria-label="Search plants" placeholder="Common or botanical name"></label></div>
  <div class="filters">{filters}<select aria-label="Filter by landscape use" id="use"><option value="">All uses</option><option>Screening</option><option>Coastal</option><option>Shade</option></select><span role="status" id="total">{len(plants)} plants</span><button class="mode" id="mode" aria-label="List view">{icon('list')} <span>List view</span></button></div>
  <p class="hint">Browse farm-listed sizes and previous examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span><span class="firm">FDACS firm no. {firm}</span></p>
- <p class="hint">AI-generated reference images illustrate plant appearance, not actual Abel stock. Ask for current photos before ordering.</p>
+ <p class="hint">{photo_contact}</p>
  <div class="grid">{''.join(map(card,plants))}</div>
  <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Common South Florida landscape varieties. Not confirmed as grown or in stock at Abel. Add them to your request and ask the farm.</p></div><ul>{''.join(map(inquiry_card,inquiries))}</ul></section>
  <p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>

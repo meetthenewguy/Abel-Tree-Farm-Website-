@@ -12,7 +12,7 @@ with sync_playwright() as pw:
   page.goto(Path('index.html').resolve().as_uri())
   for slug,ref in manifest.items():
    card=page.locator(f'article[data-id="{slug}"]')
-   assert card.locator('.kind').inner_text()=='AI-generated reference',slug
+   assert card.locator('.kind').inner_text()=='Reference image',slug
    card.scroll_into_view_if_needed()
    card.locator('img').evaluate("(el)=>el.decode()")
    assert card.locator('img').evaluate("(el)=>el.naturalWidth>0"),slug
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
  browser.close()
 for slug,ref in manifest.items():
  detail=Path(f'inventory/{slug}.html').read_text()
- assert 'not a photo of Abel’s stock' in detail and ref['taxon'] in detail
+ assert 'For current inventory photos' in detail and ref['taxon'] in detail
 for f in [Path('index.html'),*Path('inventory').glob('*.html')]:
  assert not re.search(r'\$\s*\d',f.read_text()),f
 print(f'{len(manifest)} AI reference images, six farm-photo listings, 22 plants, desktop/mobile checks passed.')
