@@ -7,6 +7,21 @@ const menu = $('.menu'), nav = $('nav'), dialog = $('dialog'), panel = $('#panel
 const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key = 'abel.quote.v23', oldKey='abel.quote.v2';
 const base=document.body.dataset.base;
+// Reuse the farm's published address and directions link on the entrance gate.
+const entrance = $('.hero #scene');
+if (entrance) {
+  const address = $('#contact p').textContent.trim();
+  const sign = $('#contact a').cloneNode(false);
+  const street = document.createElement('strong');
+  const comma = address.indexOf(',');
+  street.textContent = address.slice(0,comma);
+  sign.className = 'gate-address';
+  sign.setAttribute('aria-label','Get directions to '+address);
+  sign.append(street, ' '+address.slice(comma+1).trim());
+  entrance.after(sign);
+} else {
+  $('.bar .logo').href = base+'index.html';
+}
 let items=[], project={}, scene=0, storageOK=true, legacy=false;
 try {
   const stored=JSON.parse(sessionStorage.getItem(key));
