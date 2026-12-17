@@ -1,8 +1,8 @@
 'use strict';
 const $ = (s,root=document) => root.querySelector(s);
 const all = (s,root=document) => [...root.querySelectorAll(s)];
-const catalog = JSON.parse($('#data').textContent);
-const farmSizes = JSON.parse($('#farm-sizes').textContent);
+const catalog = window.abelCatalog || JSON.parse($('#data')?.textContent || '[]');
+const farmSizes = window.abelFarmSizes || JSON.parse($('#farm-sizes')?.textContent || '{}');
 const menu = $('.menu'), nav = $('nav'), dialog = $('dialog'), panel = $('#panel');
 const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key = 'abel.quote.v23', oldKey='abel.quote.v2';
@@ -71,12 +71,34 @@ dialog.onclick=e=>{
   const b=dialog.getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
 };
-function normalize(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'')}
-const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens'],'coconut-palm':['Coconut','Coco Palm'],'calophyllum':['Calophyllum tree'],'schefflera-green':['Green Arboricola','Arboricola'],'mimusops':['Mimusop'],'clusia':['Clusia','Small Leaf Clusia'],'lineare-palm':['Lineare'],'alexander-palm':['Alexandra Palm']};
-function names(p){return [p[1],p[2],p[0],...(aliases[p[0]]||[])]}
+function normalize(s){return String(s).normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+const aliases = {
+  'seagrape':['Sea Grape'], 'podocarpus':['Yew Pine','plum pine','Japanese Yew','Buddhist Pine'],
+  'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'], 'areca-palm':['Areca','Dypsis lutescens'],
+  'coconut-palm':['Coconut','Coco Palm'], 'calophyllum':['Calophyllum tree','Beauty Leaf','Beautyleaf'],
+  'schefflera-green':['Green Schefflera','Green Arboricola','Arboricola','Green Dwarf Umbrella Tree'],
+  'schefflera-gold-capella':['Gold Capella Schefflera','Gold Capella Arboricola','Gold Capella Dwarf Umbrella Tree'],
+  'mimusops':['Mimusop','Spanish Cherry Tree'], 'ligustrum':['Japanese Privet','Wax Leaf Privet'],
+  'garcinia':['Ornamental Garcinia','Gamboge'], 'clusia':['Clusia','Small Leaf Clusia'],
+  'lineare-palm':['Lineare'], 'alexander-palm':['Alexandra Palm']
+};
+function names(p){return [p[1],p[2],p[2].split(' · ')[0].split(' (syn.')[0],p[0],...(aliases[p[0]]||[])]}
 const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
+// A shared common name can cover multiple species. Only infer unique matches.
+const sourcedNames=new Map();
+for(const plant of window.abelSourcing||[]){
+  for(const label of [plant[0],plant[1],plant[2].split(' · ')[0],...(plant[4]||[])]){
+    const key=normalize(label);
+    if(!sourcedNames.has(key))sourcedNames.set(key,plant);
+    else if(sourcedNames.get(key)!==plant)sourcedNames.set(key,null);
+  }
+}
+function botanical(r){
+  if(r.sourceId)return r.latin||'';
+  return (match(r.name) || sourcedNames.get(normalize(r.name)))?.[2]||'';
+}
 if($('#grow')){
-  const pictures=[[16,'Indian Laurel'],[2,'Seagrape'],[10,'Green Island Ficus'],[5,'Green Buttonwood'],[8,'Areca Palm'],[19,'Podocarpus']];
+  const pictures=[[16,'Indian Laurel'],[2,'Seagrape'],[10,'Green Island Ficus'],[5,'Green Buttonwood'],[8,'Areca Palm'],[19,'Japanese Yew Pine']];
   all('.slides button').forEach((b,i)=>b.onclick=()=>{
     scene=(scene+(i?1:-1)+pictures.length)%pictures.length;
     const [n,name]=pictures[scene];
@@ -96,7 +118,7 @@ if($('#grow')){
   function brokerRows(active){
     const q=normalize(search.value), lq=normalize(localSearch.value), type=localType.value;
     return sourcing.filter(p=>{
-      const categories=p[3].split(' '), haystack=normalize(p.slice(1).join(' '));
+      const categories=p[3].split(' '), haystack=normalize(p.join(' '));
       return (active===filters[0]||categories.includes(active.textContent))&&(!use.value||categories.includes(use.value))&&(!type||categories.includes(type))&&haystack.includes(q)&&haystack.includes(lq);
     });
   }
@@ -108,7 +130,12 @@ if($('#grow')){
       b.textContent=name;div.append(b);
       if(latin){const i=document.createElement('i');i.textContent=latin;div.append(i)}
       button.type='button';button.dataset.inquiry=name;button.setAttribute('aria-label','Request '+name);button.textContent='+ Request';
-      button.onclick=()=>{const prior=items.find(i=>i.name===name&&!i.size&&!i.spec);if(prior)prior.qty++;else items.push({name,qty:1,size:'',spec:''});save();quote()};
+      button.onclick=()=>{
+        const prior=items.find(i=>i.sourceId===slug&&!i.size&&!i.spec);
+        if(prior && Number(prior.qty)<99999)prior.qty++;
+        else items.push({name,sourceId:slug,latin,qty:1,size:'',spec:''});
+        save();quote();
+      };
       li.append(div,button);result.append(li);
     }
     $('#inquiry-count').textContent=matches.length?Math.min(visibleLimit,matches.length)+' of '+matches.length.toLocaleString('en-US')+' plants': '0 plants';
@@ -162,7 +189,7 @@ document.addEventListener('submit',e=>{
   e.preventDefault();
   const form=e.target, plant=catalog.find(p=>p[0]===form.dataset.id);
   const size=form.elements.size.value, qty=Number(form.elements.qty.value);
-  const prior=items.find(r=>!r.spec&&r.name===plant[1]&&r.size===size);
+  const prior=items.find(r=>!r.sourceId&&!r.spec&&r.name===plant[1]&&r.size===size);
   if(prior && Number(prior.qty)+qty<=99999)prior.qty=Number(prior.qty)+qty;
   else items.push({name:plant[1],size,qty});
   measureIntent("quote_add",plant[0]); save(); quote();
@@ -171,11 +198,11 @@ function importList(){
   show(`<small>Wholesale ordering</small><h2>Import a plant list</h2>
   <p>Paste columns from a spreadsheet or choose a CSV file. Use one row per plant, in this order: plant, quantity, size, optional specifications. Leave the size blank if you need advice.</p>
   <label>CSV or tab-separated file<input type="file" id="file" accept=".txt,.csv,.tsv"></label>
-  <p><label>Plant, quantity, size, specifications<textarea id="paste" rows="6" placeholder="Areca Palm, 12, 25G&#10;Podocarpus, 30, 15G"></textarea></label></p>
+  <p><label>Plant, quantity, size, specifications<textarea id="paste" rows="6" placeholder="Areca Palm, 12, 25G&#10;Japanese Yew Pine, 30, 15G"></textarea></label></p>
   <p role="alert" id="error"></p><div class="actions"><button class="btn" id="parse">Review list →</button><button class="btn light" id="example">Try sample</button><button id="back">Back to quote</button></div>
   <p class="hint">Your browser reads the file locally. Review list adds rows to this tab and skips empty template entries. Keep private client details out of plant rows. Nothing is sent.</p>`);
   $('#back').onclick=quote;
-  $('#example').onclick=()=>{$('#paste').value='Areca Palm, 12, 25G\nPodocarpus, 30, 15G\nRoyal Palm, 4, 12 ft clear trunk'};
+  $('#example').onclick=()=>{$('#paste').value='Areca Palm, 12, 25G\nJapanese Yew Pine, 30, 15G\nRoyal Palm, 4, 12 ft clear trunk'};
   $('#file').onchange=async e=>{
     const file=e.target.files[0];if(!file)return;
     $('#paste').value='';
@@ -195,7 +222,7 @@ function importList(){
         if(cells.length>4)throw Error('Row '+(i+1)+' has extra data. Keep only plant, quantity, size and optional specifications.');
         const [name,qty,size='',spec='']=cells;
         if(!i&&/^(plant|name|plant name|species)$/i.test(name)&&/^(quantity|qty|count)$/i.test(qty))return;
-        if(!qty && !spec && catalog.some(p=>p[1]===name && p[4].split('|')[0]===size) && /^Plant,Quantity,Size,Specifications/i.test(rows[0]))return;
+        if(!qty && !spec && match(name)?.[4].split('|')[0]===size && /^Plant,Quantity,Size,Specifications/i.test(rows[0]))return;
         if(!name||!/^\d{1,5}$/.test(qty)||Number(qty)<1)throw Error('Check row '+(i+1)+'. Use plant, quantity (1–99999), size, optional specifications.');
         if(name||qty||size)added.push({name,size,spec,qty:Number(qty)});
       });
@@ -220,8 +247,8 @@ function columns(line){
 }
 const fields={buyer:'Name or company',reply:'Phone or email',city:'Project city',date:'Needed by',method:'Pickup or delivery',deadline:'Quote due by',notes:'Delivery, pickup, access or substitutions'};
 function flag(r){
-  const p=match(r.name);
-  if(!p)return (window.abelSourcing||[]).some(row=>normalize(row[1])===normalize(r.name))?'Sourced plant · Confirm availability and lead time':'Unlisted plant · Confirm name with farm';
+  const p=!r.sourceId&&match(r.name);
+  if(!p)return (r.sourceId||sourcedNames.has(normalize(r.name)))?'Sourced plant · Confirm availability and lead time':'Unlisted plant · Confirm name with farm';
   if(/inquiry only/i.test(r.size))return 'Inquiry only · Confirm availability with farm';
   if(![...p[4].split('|'),...(farmSizes[p[0]]||[])].some(s=>normalize(s)===normalize(r.size)))return 'Custom size · Confirm with farm';
   return '';
@@ -235,7 +262,7 @@ function quote(){
   <p role="status" class="hint" id="storageWarning" ${storageOK?'hidden':''}>Browser storage is unavailable. Download your list before leaving this page.</p>
   ${legacy?'<p class="hint">A previous version saved a list on this browser. Clear saved list also removes that earlier copy.</p>':''}
   <form id="builder" autocomplete="off">${items.map((r,i)=>`<div class="line" data-index="${i}">
-  <label>Plant<input required name="name" value="${escapeHTML(r.name)}"></label>
+  <label>Plant<input required name="name" value="${escapeHTML(r.name)}"><i class="quote-botanical">${escapeHTML(botanical(r))}</i></label>
   <label>Size<input name="size" value="${escapeHTML(r.size)}" placeholder="Advise"></label>
   <label>Qty<input name="qty" required type="number" min="1" max="99999" value="${escapeHTML(r.qty)}"></label>
   <label class="spec">Specifications (optional)<input name="spec" placeholder="Height, clear trunk, caliper, grade" value="${escapeHTML(r.spec||'')}"></label><button type="button" aria-label="Remove row ${i+1}">Remove</button><span class="flag">${flag(r)}</span></div>`).join('')}
@@ -264,6 +291,11 @@ function quote(){
     $('button',line).onclick=()=>{items.splice(i,1);save();quote()};
     line.oninput=e=>{
       items[i][e.target.name]=e.target.value;
+      if(e.target.name==='name'){
+        delete items[i].sourceId;
+        delete items[i].latin;
+        $('.quote-botanical',line).textContent=botanical(items[i]);
+      }
       $('.flag',line).textContent=flag(items[i]);save();
     };
   });
@@ -278,7 +310,10 @@ function quote(){
   };
 }
 function review(){
-  const message=['Abel Tree Farm | Availability request','FDACS nursery firm no. 47223228','',...items.map(r=>r.qty+' × '+r.name+' — '+(r.size||'Please advise')+(r.spec?' · '+r.spec:'')),'',
+  const message=['Abel Tree Farm | Availability request','FDACS nursery firm no. 47223228','',...items.map(r=>{
+    const latin=botanical(r);
+    return r.qty+' × '+r.name+' — '+(r.size||'Please advise')+(r.spec?' · '+r.spec:'')+(latin&&normalize(latin)!==normalize(r.name)?'\n    '+latin:'');
+  }),'',
     ...Object.keys(fields).filter(k=>project[k]).map(k=>fields[k]+': '+project[k]),'','Please confirm sizes, quantities, pricing, order minimums and earliest pickup or delivery.'].join('\n');
   show(`<small>Review before sending</small><h2>Availability request</h2><p class="hint">Nothing has been sent or reserved. Open email draft shares these details with your email app, which may save a draft. Sending it shares your email address and request with abeltreefarm@aol.com. <a target="_blank" rel="noopener" href="${base}wholesale.html">Before you order (new tab)</a></p>
   <pre>${escapeHTML(message)}</pre><div class="actions"><a class="btn" id="email">Open email draft</a><button class="btn light" id="download">Download list</button><button id="print">Print</button><button id="edit">Edit list</button></div><p class="hint" id="long"></p><p>Need an answer quickly? <a href="tel:+15617982087">Call (561) 798-2087</a> or <a href="sms:+15617982087">text the farm</a>.</p>`);

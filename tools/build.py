@@ -10,7 +10,22 @@ photo_contact='<span class="photo-contact">For current inventory photos, <a href
 reference_images=json.loads(Path('tools/reference-images.json').read_text())
 def reference_file(slug):
  return reference_images.get(slug,{}).get('file',slug)
-inquiries=json.loads(Path('tools/inquiries.json').read_text())
+# Keep every searchable nursery label, but display equivalent listings once.
+def sourcing_options(rows):
+ options={}
+ for slug,name,latin,cats in rows:
+  key=(name.casefold(),latin.split(' · ')[0].split(' (syn.')[0].casefold())
+  if key not in options:
+   options[key]=[slug,name,latin,cats,[]]
+  else:
+   current=options[key]
+   current[4].append(slug)
+   current[3]=' '.join(dict.fromkeys((current[3]+' '+cats).split()))
+   if ' · ' in latin and ' · ' not in current[2]:current[2]=latin
+ grouped=list(options.values())
+ return grouped[:24]+sorted(grouped[24:],key=lambda row:row[1].casefold())
+
+inquiries=sourcing_options(json.loads(Path('tools/inquiries.json').read_text()))
 farm_sizes=json.loads(Path('tools/farm-list.json').read_text())
 business=json.loads(Path('tools/business.json').read_text())
 origin='https://www.abeltreefarm.com/'
@@ -44,7 +59,7 @@ def metadata(title,desc,path):
   page['breadcrumb']={'@id':crumb['@id']}
  if plant:
   # No Offer, inventory count, price or review exists; never fabricate rich-result data.
-  entity={'@type':'Thing','@id':url+'#plant','name':plant[1],'alternateName':plant[2],'description':plant[5]+' '+plant[6]}
+  entity={'@type':'Thing','@id':url+'#plant','name':plant[1],'alternateName':plant[2].split(' · ')[0],'description':plant[5]+' '+plant[6]}
   if plant_image and plant[0] not in reference_images: entity['image']=image
   graph.append(entity)
   page['mainEntity']={'@id':entity['@id']}
@@ -56,7 +71,7 @@ def analytics_script():
  if not (release and token): return ''
  return '<script defer src="'+base+'js/analytics.js" data-token="'+e(token)+'"></script>'
 
-icons={'list':'M8 5H4v16h16V5h-4 M9 3h6v4H9z M8 12h8 M8 16h6','right':'M4 12h16m-6-6 6 6-6 6','left':'M20 12H4m6-6-6 6 6 6','plus':'M12 4v16M4 12h16','search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6','pin':'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','menu':'M3 7h18M3 16h18','phone':'M7 3H4C1 3 4 19 19 21q2 0 2-2v-3l-5-2-2 2q-4-2-6-6l2-2z','close':'M5 5l14 14M19 5 5 19'}
+icons={'camera':'M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0','list':'M8 5H4v16h16V5h-4 M9 3h6v4H9z M8 12h8 M8 16h6','right':'M4 12h16m-6-6 6 6-6 6','left':'M20 12H4m6-6-6 6 6 6','plus':'M12 4v16M4 12h16','search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6','pin':'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0','menu':'M3 7h18M3 16h18','phone':'M7 3H4C1 3 4 19 19 21q2 0 2-2v-3l-5-2-2 2q-4-2-6-6l2-2z','close':'M5 5l14 14M19 5 5 19'}
 def icon(n):return f'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="{icons[n]}"/></svg>'
 def options(sizes,slug):
  rows=list(dict.fromkeys(farm_sizes.get(slug,[])+sizes.split('|')))
@@ -67,7 +82,7 @@ captions=[
  "Single-trunk seagrapes spaced in a sunny row","Rounded canopy of a young seagrape","Seagrape in a row beside a grass aisle",
  "Standard buttonwood trees with clear trunks","Dense line of buttonwood shrubs beside a wet nursery aisle","Upright leafy buttonwood shrubs","Potted buttonwoods with exposed trunks beside a grass lane",
  "Arching areca fronds over a container","Green Island ficus lining a shaded path","Low rounded ficus along a grass aisle","Dense round ficus canopy","Ficus clipped above a visible trunk","Green Island ficus beneath taller palms","Upright Green Island ficus in a container",
- "Tall Indian laurels beside a grassy drive","Row of tall full Indian laurels in large containers","A tall Indian laurel with a dense column of foliage","Indian laurels branching close to the ground","Dense potted podocarpus casting shadows across the row"]
+ "Tall Indian laurels beside a grassy drive","Row of tall full Indian laurels in large containers","A tall Indian laurel with a dense column of foliage","Indian laurels branching close to the ground","Dense potted Japanese yew pines casting shadows across the row"]
 def details(p):
  slug,name,latin,cats,sizes,desc,note,spec,photos=p
  ref=reference_images.get(slug)
@@ -89,14 +104,14 @@ def card(p):
  row={'seagrape':2,'green-buttonwood':5,'green-island-ficus':10,'ficus-nitida':16}.get(slug,p[-1][0] if p[-1] else None)
  image=f'row{row}' if row else reference_file(slug)
  photo='Farm photo' if row else 'Reference image' if slug in reference_images else 'Illustration'
- art=(f'<div class="art"><img src="media/{image}.webp" loading="lazy" width="520" height="400" alt=""><span class="kind">{photo}</span></div>' if Path('media/'+image+'.webp').exists() else '<div class="art text-art"><strong>'+e(cats.split()[0])+'</strong><span>'+e(' · '.join(farm_sizes.get(slug,[])[:2]))+'</span><small>Farm photo on request</small></div>')
+ art=(f'<div class="art"><img src="media/{image}.webp" loading="lazy" width="520" height="400" alt=""><span class="kind">{photo}</span></div>' if Path('media/'+image+'.webp').exists() else f'<div class="art text-art">{icon("camera")}<strong>Photo on request</strong><span>{"<br>".join(e(line) for line in farm_sizes.get(slug,[])[:2])}</span></div>')
  return f'''<article data-cats="{cats}" data-id="{slug}"><a href="inventory/{slug}.html" data-open="{slug}">{art}<div class="cardtext"><h3>{name}</h3><i>{latin}</i><span>{sizes.replace('|',' · ')}</span></div></a><button data-open="{slug}" aria-label="Choose size for {name}">{icon('plus')}</button></article>'''
 def shell(content,title,desc,path):
  home=base+'index.html' if base else ''
  return f'''<!doctype html><html lang="en"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)}</title>
  {metadata(title,desc,path)}<meta name="theme-color" content="#163e31">
- <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v={'2.11' if not path else '2.9'}">
+ <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v=2.12">
  </head><body data-base="{base}">
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>
@@ -110,11 +125,13 @@ def shell(content,title,desc,path):
  <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div>
  <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
- <script type="application/json" id="data">{json.dumps(plants)}</script><script type="application/json" id="farm-sizes">{json.dumps(farm_sizes)}</script>{'<script defer src="js/sourcing.js?v=2.9"></script>' if not path else ''}<script defer src="{base}js/farm.js?v=2.9"></script>{analytics_script()}</body></html>'''
+ <script defer src="{base}js/catalog.js?v=2.12"></script>{'<script defer src="js/sourcing.js?v=2.12"></script>' if not path else ''}<script defer src="{base}js/farm.js?v=2.12"></script>{analytics_script()}</body></html>'''
 def inquiry_card(p):
- slug,name,latin,cats=p
+ slug,name,latin,cats,aliases=p
  return f'<li data-inquiry-row="{e(slug)}" data-cats="{e(cats)}" data-search="{e(name+" "+latin+" "+cats)}"><div><b>{e(name)}</b>{f'<i>{e(latin)}</i>' if latin else ''}</div><button type="button" data-inquiry="{e(name)}" aria-label="Request {e(name)}">{icon("plus")} Request</button></li>'
 base=''
+# The quote builder uses the same names and sizes on every plant page.
+Path('js/catalog.js').write_text('window.abelCatalog='+json.dumps(plants,ensure_ascii=False,separators=(',',':'))+';\nwindow.abelFarmSizes='+json.dumps(farm_sizes,ensure_ascii=False,separators=(',',':'))+';\n')
 Path('js/sourcing.js').write_text('window.abelSourcing='+json.dumps(inquiries,ensure_ascii=False,separators=(',',':'))+';\n')
 filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
@@ -128,7 +145,7 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  <p class="hint">{photo_contact}</p>
  <div class="grid">{''.join(map(card,plants))}</div>
  <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Need something we don’t grow? We can source and deliver additional plants for your project. Browse a focused selection of foliage and a wide range of palms, trees and landscape plants. Botanical names marked for confirmation, sizes, availability and lead times are confirmed with your quote.</p></div>
- <div class="inquiry-controls" hidden><label class="search">{icon('search')}<input type="search" id="inquiry-search" aria-label="Search additional plants" placeholder="Search sourced plants"></label><select id="inquiry-type" aria-label="Additional plant category"><option value="">All categories</option><option>Palms</option><option>Trees</option><option>Hedges</option><option>Foliage</option><option>Flowers</option><option>Groundcovers</option></select><span id="inquiry-count" role="status"></span></div>
+ <div class="inquiry-controls" hidden><label class="search">{icon('search')}<input type="search" id="inquiry-search" aria-label="Search additional plants" placeholder="Search sourced plants"></label><select id="inquiry-type" aria-label="Additional plant category"><option value="">All categories</option><option>Palms</option><option>Trees</option><option>Hedges</option><option>Foliage</option><option>Flowers</option><option>Groundcovers</option><option>Other</option></select><span id="inquiry-count" role="status"></span></div>
  <ul id="inquiry-results">{''.join(map(inquiry_card,inquiries[:24]))}</ul><p id="inquiry-empty" hidden>No matching sourced plants. Try another search or request an unlisted plant.</p><button id="inquiry-more" type="button" hidden>Show more plants {icon('right')}</button></section>
  <p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
  <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
@@ -149,7 +166,7 @@ for p in plants:
  path='inventory/'+p[0]+'.html'
  paths.append(path)
  related=[x for x in plants if x!=p and set(x[3].split())&set(p[3].split())][:3]
- links=''.join(f'<li><a href="{x[0]}.html">{e(x[1])}</a> · <i>{e(x[2])}</i></li>' for x in related)
+ links=''.join(f'<li><a href="{x[0]}.html">{e(x[1])}</a><i>{e(x[2])}</i></li>' for x in related)
  inner='<section class="wrap specimen"><a href="../index.html#grow">← Plant catalog</a>'+details(p).replace('h2>','h1>')+f'<section class="related"><h2>More plants to explore</h2><ul>{links}</ul><p><a href="../wholesale.html">How wholesale orders work</a> · <a href="../index.html#contact">Visit our Loxahatchee farm</a></p></section></section>' 
  Path(path).write_text(shell(inner,p[1]+' Wholesale | Abel Tree Farm, Loxahatchee FL',p[1]+' ('+p[2]+') at Abel Tree Farm in Loxahatchee, Florida. '+p[5]+' Ask for current wholesale sizes and pricing.',path))
 base=''

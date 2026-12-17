@@ -12,15 +12,39 @@ with sync_playwright() as pw:
   errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.goto(Path('index.html').resolve().as_uri())
   assert p.locator('#inquiry-results li').count()==24
-  assert f'of {len(rows):,} plants' in p.locator('#inquiry-count').inner_text()
+  options=p.evaluate('window.abelSourcing')
+  assert sorted(slug for r in options for slug in [r[0],*r[4]])==sorted(r[0] for r in rows)
+  assert len({(r[1],r[2]) for r in options})==len(options)
+  assert f'of {len(options):,} plants' in p.locator('#inquiry-count').inner_text()
   p.locator('#inquiry-more').click()
   assert p.locator('#inquiry-results li').count()==48
+  for term in ('Red Tip Cocoplum','Cocoplum Red Tip','Chrysobalanus icaco'):
+   p.fill('#inquiry-search',term)
+   assert p.locator('[data-inquiry-row="cocoplum-red-tip"] b').inner_text()=='Red Tip Cocoplum'
   p.fill('#inquiry-search','Mule Palm')
   assert p.locator('#inquiry-results li').count()>=1
   assert 'Mule Palm' in p.locator('#inquiry-results').inner_text()
   p.locator('#inquiry-results button').first.click()
   assert 'Mule Palm' in p.locator('#panel input[name=name]').first.input_value()
+  assert 'Butyagrus' in p.locator('.quote-botanical').first.inner_text()
   p.keyboard.press('Escape')
+  search=p.locator('input[aria-label="Search plants"]')
+  for term in ('Mimusops','Spanish Cherry','Mimusops elengi'):
+   search.fill(term)
+   assert p.locator('.grid article:visible h3').all_inner_texts()==['Spanish Cherry']
+  p.locator('#mode').click()
+  card=p.locator('.grid article:visible')
+  assert card.locator('h3').evaluate('e=>e.getBoundingClientRect().bottom<=e.nextElementSibling.getBoundingClientRect().top+1')
+  card.locator('a').click()
+  assert p.locator('#panel h2').inner_text()=='Spanish Cherry'
+  assert 'Mimusops elengi' in p.locator('#panel .detail i').inner_text()
+  assert not p.locator('#panel .focus').count()
+  p.locator('#panel .add button').click()
+  assert p.locator('.line input[name=name]').last.input_value()=='Spanish Cherry'
+  assert 'Mimusops elengi' in p.locator('.quote-botanical').last.inner_text()
+  p.keyboard.press('Escape')
+  search.fill('')
+  p.locator('#mode').click()
   p.fill('#inquiry-search','zzxnonsense')
   assert p.locator('#inquiry-empty').is_visible()
   p.fill('#inquiry-search','')
