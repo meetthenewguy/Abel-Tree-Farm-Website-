@@ -2,6 +2,7 @@
 const $ = (s,root=document) => root.querySelector(s);
 const all = (s,root=document) => [...root.querySelectorAll(s)];
 const catalog = JSON.parse($('#data').textContent);
+const farmSizes = JSON.parse($('#farm-sizes').textContent);
 const menu = $('.menu'), nav = $('nav'), dialog = $('dialog'), panel = $('#panel');
 const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const key = 'abel.quote.v23', oldKey='abel.quote.v2';
@@ -56,7 +57,7 @@ dialog.onclick=e=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();
 };
 function normalize(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'')}
-const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens'],'coconut-palm':['Coconut','Coco Palm'],'calophyllum':['Calophyllum tree']};
+const aliases = {'seagrape':['Sea Grape'],'podocarpus':['plum pine'],'ficus-nitida':['Ficus nitida','Indian Cuban Laurel'],'areca-palm':['Areca','Chrysalidocarpus lutescens'],'coconut-palm':['Coconut','Coco Palm'],'calophyllum':['Calophyllum tree'],'schefflera-green':['Green Arboricola','Arboricola'],'mimusops':['Mimusop'],'clusia':['Clusia','Small Leaf Clusia'],'lineare-palm':['Lineare'],'alexander-palm':['Alexandra Palm']};
 function names(p){return [p[1],p[2],p[0],...(aliases[p[0]]||[])]}
 const match = name => catalog.find(p=>names(p).some(n=>normalize(n)===normalize(name)));
 if($('#grow')){
@@ -78,7 +79,7 @@ if($('#grow')){
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
     let count=0;
     all('.grid article').forEach(card=>{
-      const p=catalog.find(p=>p[0]===card.dataset.id), haystack=normalize([...names(p),p[3],p[4],p[5]].join(' '));
+      const p=catalog.find(p=>p[0]===card.dataset.id), haystack=normalize([...names(p),p[3],p[4],p[5],...(farmSizes[p[0]]||[])].join(' '));
       const categories=p[3].split(' ');
       card.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
         (use.value!==''&&!categories.includes(use.value))||!haystack.includes(normalize(search.value));
@@ -184,7 +185,8 @@ const fields={buyer:'Name or company',reply:'Phone or email',city:'Project city'
 function flag(r){
   const p=match(r.name);
   if(!p)return 'Unlisted plant · Confirm name with farm';
-  if(!p[4].split('|').some(s=>normalize(s)===normalize(r.size)))return 'Custom size · Confirm with farm';
+  if(/inquiry only/i.test(r.size))return 'Inquiry only · Confirm availability with farm';
+  if(![...p[4].split('|'),...(farmSizes[p[0]]||[])].some(s=>normalize(s)===normalize(r.size)))return 'Custom size · Confirm with farm';
   return '';
 }
 function quote(){
