@@ -28,7 +28,14 @@ def metadata(title,desc,path):
  url=origin+path
  plant=next((p for p in plants if path=='inventory/'+p[0]+'.html'),None)
  plant_image=('media/row'+str(plant[-1][0])+'.webp' if plant and plant[-1] else 'media/'+reference_file(plant[0])+'.webp' if plant and Path('media/'+reference_file(plant[0])+'.webp').exists() else None)
- image=origin+(plant_image or 'images/abel-tree-farm-og.jpg')
+ image=origin+(plant_image or 'images/abel-tree-farm-share-v4.jpg')
+ share_meta=''
+ if not plant_image:
+  address=business['address']
+  alt=e(f"Abel Tree Farm logo and watercolor gate at {address['streetAddress']}, {address['addressLocality']}, {address['addressRegion']} {address['postalCode']}")
+  share_meta=('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+              f'<meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="{alt}">'
+              f'<meta name="twitter:image:alt" content="{alt}">')
  graph=[{k:v for k,v in business.items() if k!='@context'},website]
  page={'@type':'WebPage','@id':url+'#page','url':url,'name':title,'description':desc,'isPartOf':{'@id':website['@id']},'about':{'@id':business['@id']}}
  if path and path!='404.html':
@@ -44,7 +51,7 @@ def metadata(title,desc,path):
  graph.append(page)
  robots='index,follow,max-image-preview:large' if release and path!='404.html' else 'noindex,follow'
  verification=('<meta name="google-site-verification" content="'+e(seo['google_site_verification'])+'">') if not path and seo.get('google_site_verification') else ''
- return f'<meta name="robots" content="{robots}"><meta name="description" content="{e(desc)}">{verification}<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Abel Tree Farm"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{image}"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False).replace("<","\\u003c")}</script>'
+ return f'<meta name="robots" content="{robots}"><meta name="description" content="{e(desc)}">{verification}<link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="Abel Tree Farm"><meta property="og:locale" content="en_US"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{image}">{share_meta}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{image}"><script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False).replace("<","\\u003c")}</script>'
 def analytics_script():
  if not (release and token): return ''
  return '<script defer src="'+base+'js/analytics.js" data-token="'+e(token)+'"></script>'
@@ -89,7 +96,7 @@ def shell(content,title,desc,path):
  return f'''<!doctype html><html lang="en"><head>
  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{e(title)}</title>
  {metadata(title,desc,path)}<meta name="theme-color" content="#163e31">
- <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v=2.9">
+ <link rel="icon" href="{base}images/abel-logo-a-mark.svg"><link rel="stylesheet" href="{base}css/farm.css?v={'2.11' if not path else '2.9'}">
  </head><body data-base="{base}">
  <a class="skip" href="#main">Skip to content</a>
  <header><div class="wrap bar"><a class="logo" href="{home or '#top'}"><img src="{base}images/abel-logo-a-mark.svg" alt="">Abel Tree Farm</a>

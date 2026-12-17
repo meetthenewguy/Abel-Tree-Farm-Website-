@@ -41,28 +41,23 @@ nav{gap:clamp(18px,2.4vw,45px);margin:auto}
 .hero{position:relative;isolation:isolate;background:#f8f4e9;overflow:hidden;border-bottom:1px solid var(--rule)}
 .hero:before,#scene{position:absolute;inset:0 0 0 auto;height:100%;width:var(--scene-width)}
 .hero:before{content:'';background:linear-gradient(90deg,#f8f4e9 0%,#f8f4e9ed 9%,#f8f4e985 24%,transparent 46%);z-index:-1;pointer-events:none}
-/* The blank panel is centered at (1157,649) in the 1672 × 941 gate.
-   Matching object-position to the sign keeps both aligned through cover crops. */
+/* The painted gate panel is centered at (1157,649) in the 1672 × 941 artwork.
+   Anchor the lettering there and keep the full tap area transparent. */
 .hero{--scene-width:78%;--panel-x:.692;--panel-y:.69}
 #scene{object-fit:cover;object-position:calc(100% * var(--panel-x)) calc(100% * var(--panel-y));z-index:-2}
 .gate-address,.hero:after{
  position:absolute;left:calc(100% - var(--scene-width) * (1 - var(--panel-x)));top:calc(100% * var(--panel-y));
- transform:translate(-50%,-50%) rotate(.5deg);
- text-align:center;text-decoration:none;white-space:nowrap;z-index:1;pointer-events:auto;
- font:650 clamp(12px,.84vw,17px)/1.15 DM,sans-serif;color:#253d30;
- padding:.25em .9em .32em;background:linear-gradient(168deg,#fffdf3ec,#f4eeddea);
- border:1px solid #a89e82;box-shadow:inset 0 0 0 2px #fffdf299,0 1px 2px #3c351966;
+ transform:translate(-50%,-50%) rotate(.5deg) scaleX(var(--letter-width,1));
+ display:grid;align-content:center;min-height:44px;padding-inline:.6em;
+ text-align:center;text-decoration:none;white-space:nowrap;z-index:1;
+ font:600 clamp(10px,.86vw,18px)/.98 DM,sans-serif;letter-spacing:-.025em;
+ color:#374236;text-shadow:0 .5px .4px #fffdf3;
 }
 /* Keep the address visible without scripting. */
 .hero:not(:has(.gate-address)):after{content:"2695 B Rd\A Loxahatchee, FL 33470";white-space:pre}
-.gate-address:before,.gate-address:after{
- content:'';position:absolute;top:calc(50% - 1.5px);width:3px;height:3px;border-radius:50%;
- background:#998966;box-shadow:0 1px #fffdf3,inset 0 1px 1px #514f3e70;
-}
-.gate-address:before{left:.38em}
-.gate-address:after{right:.38em}
-.gate-address strong{display:block;font:700 1.29em/1.05 var(--serif);letter-spacing:.05em}
-.gate-address:hover,.gate-address:focus-visible{background:#fffdf3;color:var(--dark);text-decoration:underline}
+.gate-address strong{display:block;font:650 1.2em/.99 var(--serif);letter-spacing:.035em}
+.gate-address:hover,.gate-address:focus-visible{color:var(--dark);text-decoration:underline}
+@media(max-width:1160px){.hero{--letter-width:.86}}
 .hero .wrap{padding-block:clamp(66px,6vw,104px) clamp(70px,6.6vw,120px)}
 small{display:flex;align-items:center;gap:12px;font:750 12px/1.35 DM,sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.17em}
 small:before{content:"";width:32px;height:1px;background:currentColor}
@@ -150,7 +145,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#efecdf;padding:20px;
  .hero:before,#scene{inset:auto 0 0;width:100%;height:var(--gate-height)}
  .hero{--gate-height:clamp(220px,58vw,350px)}
  #scene{width:clamp(740px,216%,1200px);left:50%;transform:translateX(calc(-100% * var(--panel-x)))}
- .gate-address,.hero:after{left:50%;top:calc(100% - var(--gate-height) * (1 - var(--panel-y)))}
+ .gate-address,.hero:after{left:50%;top:calc(100% - var(--gate-height) * (1 - var(--panel-y)));font-size:clamp(10px,2.7vw,14px)}
  .hero:before{background:linear-gradient(#f8f4e9,transparent 30%)}
  .actions{gap:8px}.actions .btn{font-size:14px;gap:7px;padding:0 13px;min-height:46px}
  .slides{bottom:13px;font-size:12px;right:5%}.slides button{height:40px;width:40px}
