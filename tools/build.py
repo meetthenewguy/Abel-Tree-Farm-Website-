@@ -103,11 +103,12 @@ def shell(content,title,desc,path):
  <div><b>Wholesale inquiries</b><p><a href="tel:+15617982087">(561) 798-2087</a> · <a href="sms:+15617982087">Text us</a><br><a href="mailto:abeltreefarm@aol.com">abeltreefarm@aol.com</a></p><a href="{home or '#top'}">Abel Tree Farm LLC</a></div></div>
  <div class="wrap legal"><a href="https://plantpay.fdacs.gov/Active-Nurseries/">FDACS nursery firm no. {firm}</a><div><a href="{base}privacy.html">Privacy &amp; storage</a><a href="{base}wholesale.html">Before you order</a><a href="{base}accessibility.html">Accessibility</a></div></div></footer>
  <dialog aria-label="Plant details or quote list"><button class="close" aria-label="Close">{icon('close')}</button><div id="panel"></div></dialog>
- <script type="application/json" id="data">{json.dumps(plants)}</script><script type="application/json" id="farm-sizes">{json.dumps(farm_sizes)}</script><script defer src="{base}js/farm.js"></script>{analytics_script()}</body></html>'''
+ <script type="application/json" id="data">{json.dumps(plants)}</script><script type="application/json" id="farm-sizes">{json.dumps(farm_sizes)}</script>{'<script defer src="js/sourcing.js"></script>' if not path else ''}<script defer src="{base}js/farm.js"></script>{analytics_script()}</body></html>'''
 def inquiry_card(p):
  slug,name,latin,cats=p
- return f'<li data-inquiry-row="{e(slug)}" data-cats="{e(cats)}" data-search="{e(name+" "+latin+" "+cats)}"><div><b>{e(name)}</b><i>{e(latin)}</i></div><button type="button" data-inquiry="{e(name)}" aria-label="Request {e(name)}">{icon("plus")} Request</button></li>'
+ return f'<li data-inquiry-row="{e(slug)}" data-cats="{e(cats)}" data-search="{e(name+" "+latin+" "+cats)}"><div><b>{e(name)}</b>{f'<i>{e(latin)}</i>' if latin else ''}</div><button type="button" data-inquiry="{e(name)}" aria-label="Request {e(name)}">{icon("plus")} Request</button></li>'
 base=''
+Path('js/sourcing.js').write_text('window.abelSourcing='+json.dumps(inquiries,ensure_ascii=False,separators=(',',':'))+';\n')
 filters=''.join(f'<button aria-pressed="{str(i==0).lower()}">{c}</button>' for i,c in enumerate(['All','Palms','Trees','Hedges']))
 home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src="media/hero-gate.webp" alt="Watercolor of the Abel Tree Farm gate">
  <div class="wrap"><small>Loxahatchee, Florida</small><h1>Wholesale trees,<br><em>palms &amp; hedges.</em></h1>
@@ -119,7 +120,9 @@ home=f'''<section class="hero" id="top"><img id="scene" fetchpriority="high" src
  <p class="hint">Browse farm-listed sizes and previous examples. <span class="ask">Check stock and pricing · <a href="tel:+15617982087">call (561) 798-2087</a>.</span><span class="firm">FDACS firm no. {firm}</span></p>
  <p class="hint">{photo_contact}</p>
  <div class="grid">{''.join(map(card,plants))}</div>
- <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Common South Florida landscape varieties. Not confirmed as grown or in stock at Abel. Add them to your request and ask the farm.</p></div><ul>{''.join(map(inquiry_card,inquiries))}</ul></section>
+ <section class="inquiry-plants" id="inquiry-plants" aria-labelledby="inquiry-title"><div><h3 id="inquiry-title">More plants to ask about</h3><p>Need something we don’t grow? We can source and deliver additional plants for your project. Sizes, availability and lead times are confirmed with your quote.</p></div>
+ <div class="inquiry-controls" hidden><label class="search">{icon('search')}<input type="search" id="inquiry-search" aria-label="Search additional plants" placeholder="Search sourced plants"></label><select id="inquiry-type" aria-label="Additional plant category"><option value="">All categories</option><option>Palms</option><option>Trees</option><option>Hedges</option><option>Foliage</option><option>Flowers</option><option>Groundcovers</option></select><span id="inquiry-count" role="status"></span></div>
+ <ul id="inquiry-results">{''.join(map(inquiry_card,inquiries[:24]))}</ul><p id="inquiry-empty" hidden>No matching sourced plants. Try another search or request an unlisted plant.</p><button id="inquiry-more" type="button" hidden>Show more plants {icon('right')}</button></section>
  <p hidden id="missing">No matches. <button id="reset">Reset filters</button> or <button data-import>request an unlisted plant</button>.</p>
  <div class="end"><span>Have a plant list ready?</span><div class="actions"><button data-import>Import your list {icon('right')}</button><a href="plant-list.csv" download>Download CSV template</a></div></div></section>
  <section id="farm"><div class="wrap story"><div class="field"><img id="row" loading="lazy" src="media/row16.webp" alt="A row of Indian Laurel at Abel Tree Farm">

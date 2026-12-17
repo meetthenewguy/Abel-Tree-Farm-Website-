@@ -75,7 +75,33 @@ if($('#grow')){
     $('span',mode).textContent=list?'Card view':'List view';
     mode.setAttribute('aria-label',list?'Card view':'List view');
   };
-  function filter(active){
+  const sourcing=window.abelSourcing||[], localSearch=$('#inquiry-search'), localType=$('#inquiry-type'), result=$('#inquiry-results'), more=$('#inquiry-more');
+  let visibleLimit=24;
+  $('.inquiry-controls').hidden=false;
+  function brokerRows(active){
+    const q=normalize(search.value), lq=normalize(localSearch.value), type=localType.value;
+    return sourcing.filter(p=>{
+      const categories=p[3].split(' '), haystack=normalize(p.slice(1).join(' '));
+      return (active===filters[0]||categories.includes(active.textContent))&&(!use.value||categories.includes(use.value))&&(!type||categories.includes(type))&&haystack.includes(q)&&haystack.includes(lq);
+    });
+  }
+  function drawBroker(matches){
+    result.replaceChildren();
+    for(const [slug,name,latin,cats] of matches.slice(0,visibleLimit)){
+      const li=document.createElement('li'), div=document.createElement('div'), b=document.createElement('b'), button=document.createElement('button');
+      li.dataset.inquiryRow=slug;li.dataset.cats=cats;li.dataset.search=[name,latin,cats].join(' ');
+      b.textContent=name;div.append(b);
+      if(latin){const i=document.createElement('i');i.textContent=latin;div.append(i)}
+      button.type='button';button.dataset.inquiry=name;button.setAttribute('aria-label','Request '+name);button.textContent='+ Request';
+      button.onclick=()=>{const prior=items.find(i=>i.name===name&&!i.size&&!i.spec);if(prior)prior.qty++;else items.push({name,qty:1,size:'',spec:''});save();quote()};
+      li.append(div,button);result.append(li);
+    }
+    $('#inquiry-count').textContent=matches.length?Math.min(visibleLimit,matches.length)+' of '+matches.length.toLocaleString('en-US')+' plants': '0 plants';
+    $('#inquiry-empty').hidden=matches.length!==0;
+    more.hidden=matches.length<=visibleLimit;
+  }
+  function filter(active,reset=true){
+    if(reset)visibleLimit=24;
     filters.forEach(b=>b.setAttribute('aria-pressed',String(b===active)));
     let count=0;
     all('.grid article').forEach(card=>{
@@ -85,22 +111,18 @@ if($('#grow')){
         (use.value!==''&&!categories.includes(use.value))||!haystack.includes(normalize(search.value));
       if(!card.hidden)count++;
     });
-    let extra=0;
-    all('[data-inquiry-row]').forEach(row=>{
-      const categories=row.dataset.cats.split(' ');
-      row.hidden=(active!==filters[0]&&!categories.includes(active.textContent))||
-        (use.value!==''&&!categories.includes(use.value))||!normalize(row.dataset.search).includes(normalize(search.value));
-      if(!row.hidden)extra++;
-    });
-    $('#inquiry-plants').hidden=extra===0;
-    $('#total').textContent=count+' plant'+(count===1?'':'s')+(extra?' · '+extra+' inquiry options':'');
-    $('#missing').hidden=count+extra>0;
+    const matches=brokerRows(active), extra=matches.length;drawBroker(matches);
+    $('#inquiry-plants').hidden=extra===0&&!localSearch.value&&!localType.value;
+    $('#total').textContent=count+' farm plant'+(count===1?'':'s')+(extra?' · '+extra.toLocaleString('en-US')+' sourcing options':'');
+    $('#missing').hidden=count+extra>0||!!localSearch.value||!!localType.value;
   }
-  all('[data-inquiry]').forEach(b=>b.onclick=()=>{items.push({name:b.dataset.inquiry,qty:1,size:'',spec:''});save();quote()});
+  const activeFilter=()=>$('.filters button:not(.mode)[aria-pressed=true]');
   filter(filters[0]);
-  filters.forEach(b=>b.onclick=()=>filter(b));
-  use.onchange=search.oninput=()=>filter($('.filters button:not(.mode)[aria-pressed=true]'));
-  $('#reset').onclick=()=>{search.value='';use.value='';filter(filters[0]);search.focus()};
+  filters.forEach(b=>b.onclick=()=>{localSearch.value='';localType.value='';filter(b)});
+  use.onchange=search.oninput=()=>{localSearch.value='';localType.value='';filter(activeFilter())};
+  localSearch.oninput=localType.onchange=()=>filter(activeFilter());
+  more.onclick=()=>{visibleLimit+=24;filter(activeFilter(),false)};
+  $('#reset').onclick=()=>{search.value='';use.value='';localSearch.value='';localType.value='';filter(filters[0]);search.focus()};
   all('[data-open]').forEach(b=>b.onclick=e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
@@ -184,7 +206,7 @@ function columns(line){
 const fields={buyer:'Name or company',reply:'Phone or email',city:'Project city',date:'Needed by',method:'Pickup or delivery',deadline:'Quote due by',notes:'Delivery, pickup, access or substitutions'};
 function flag(r){
   const p=match(r.name);
-  if(!p)return 'Unlisted plant · Confirm name with farm';
+  if(!p)return (window.abelSourcing||[]).some(row=>normalize(row[1])===normalize(r.name))?'Sourced plant · Confirm availability and lead time':'Unlisted plant · Confirm name with farm';
   if(/inquiry only/i.test(r.size))return 'Inquiry only · Confirm availability with farm';
   if(![...p[4].split('|'),...(farmSizes[p[0]]||[])].some(s=>normalize(s)===normalize(r.size)))return 'Custom size · Confirm with farm';
   return '';
