@@ -1,0 +1,66 @@
+{
+  "clusia": {
+    "file": "clusia-reference",
+    "taxon": "Clusia guttifera"
+  },
+  "royal-palm": {
+    "file": "royal-palm-reference",
+    "taxon": "Roystonea regia"
+  },
+  "mimusops": {
+    "file": "mimusops-reference",
+    "taxon": "Manilkara roxburghiana (representative trade type)"
+  },
+  "montgomery-palm": {
+    "file": "montgomery-palm-reference",
+    "taxon": "Veitchia arecina"
+  },
+  "calophyllum": {
+    "file": "calophyllum-reference",
+    "taxon": "Calophyllum brasiliense"
+  },
+  "coconut-palm": {
+    "file": "coconut-palm-reference",
+    "taxon": "Cocos nucifera"
+  },
+  "garcinia": {
+    "file": "garcinia-reference",
+    "taxon": "Garcinia spicata"
+  },
+  "schefflera-green": {
+    "file": "schefflera-green-reference",
+    "taxon": "Schefflera arboricola (green form)"
+  },
+  "noronhia": {
+    "file": "noronhia-reference",
+    "taxon": "Noronhia emarginata"
+  },
+  "black-olive-shady-lady": {
+    "file": "black-olive-shady-lady-reference",
+    "taxon": "Shady Lady black olive"
+  },
+  "foxtail-palm": {
+    "file": "foxtail-palm-reference",
+    "taxon": "Wodyetia bifurcata"
+  },
+  "schefflera-gold-capella": {
+    "file": "schefflera-gold-capella-reference",
+    "taxon": "Schefflera arboricola Gold Capella"
+  },
+  "ligustrum": {
+    "file": "ligustrum-reference",
+    "taxon": "Ligustrum japonicum"
+  },
+  "christmas-palm": {
+    "file": "christmas-palm-reference",
+    "taxon": "Adonidia merrillii"
+  },
+  "alexander-palm": {
+    "file": "alexander-palm-reference",
+    "taxon": "Ptychosperma elegans (representative trade type)"
+  },
+  "lineare-palm": {
+    "file": "lineare-palm-reference",
+    "taxon": "Ptychosperma lineare"
+  }
+}
